@@ -1,9 +1,40 @@
+import type { weatherCopyPl } from "../weather/copy";
 type ModuleCopy = {
   title: string;
   description: string;
 };
 
 export type Dictionary = {
+ weatherSettings: typeof weatherCopyPl;
+ rhythm: {
+title:string;
+appearance:string;
+auto:string;
+light:string;
+dark:string;
+motion:string;
+preview:string;
+now:string;
+phase:string;
+weather:string;
+none:string;
+sample:string;
+unlocated:string;
+failed:string;
+skip:string;
+dawn:string;
+morning:string;
+day:string;
+evening:string;
+night:string;
+clear:string;
+cloud:string;
+rain:string;
+fog:string;
+snow:string;
+storm:string;
+};
+
   globalSearch: {
     title: string;
     label: string;
@@ -28,6 +59,8 @@ export type Dictionary = {
     tagline: string;
   };
   navigation: {
+    skipToContent: string;
+    shortcuts: string;
     closeAddItem: string;
     openMenu: string;
     closeMenu: string;
@@ -96,6 +129,12 @@ export type Dictionary = {
     emptyRooms: string;
     itemCount: string;
     unlocatedItems: string;
+    rhythmTitle: string;
+    rhythmDawn: string;
+    rhythmMorning: string;
+    rhythmDay: string;
+    rhythmEvening: string;
+    rhythmNight: string;
     widgetReadError: string;
     allHidden: string;
     allHiddenHint: string;
@@ -356,6 +395,7 @@ export type Dictionary = {
       clearFilters: string;
       activeFilters: string;
       moreFilters: string;
+      filtersLabel: string;
       addedTime: string;
       anyTime: string;
       dateFrom: string;

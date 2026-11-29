@@ -14,6 +14,7 @@ import {
   resolveCopyDialogOutcome,
 } from "@/lib/copy-entities/copy-contract";
 import { t } from "@/lib/i18n";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 
 type CopyRoomDialogProps = {
   furnitureCount: number;
@@ -123,15 +124,18 @@ export function CopyRoomDialog({
   return (
     <>
       <button
+        aria-label={copy.room.action}
+        title={copy.room.action}
         className={buttonClassName({
           className: "self-start",
+          size: "icon",
           variant: "secondary",
         })}
         onClick={openDialog}
         ref={triggerRef}
         type="button"
       >
-        {copy.room.action}
+        <CopyIcon aria-hidden="true" size={18} />
       </button>
       <ModalPortal>
         <Dialog
@@ -196,7 +200,7 @@ export function CopyRoomDialog({
             </div>
           </dl>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-4 focus-within:ring-2 focus-within:ring-primary">
+          <label className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-4 focus-within:ring-2 focus-within:ring-focus">
             <input className="ui-choice"
               checked={copyStructure}
               disabled={isSubmitting}

@@ -495,11 +495,11 @@ export function ItemForm({
         <div data-photo-assist className="-mt-2 rounded-control border border-primary/20 bg-primary/10 p-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-primary-strong">{t.modules.items.photoAssistHeading}</p>
+              <p className="text-sm font-semibold text-accent-text">{t.modules.items.photoAssistHeading}</p>
               <p className="mt-1 text-sm text-muted">{t.modules.items.itemDetailsIntro}</p>
               <span aria-hidden="true" data-photo-pointer={photoDraft ? "fill" : "add"} className="mt-1 inline-block text-xl leading-none">{photoDraft ? "👇🏻" : "👉🏻"}</span>
             </div>
-            <button type="button" aria-label={t.modules.items.photoAssistClose} disabled={photoAssistPending} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-primary-strong hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary" onClick={() => {
+            <button type="button" aria-label={t.modules.items.photoAssistClose} disabled={photoAssistPending} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent-text hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary" onClick={() => {
               setPhotoAssistError(false);
               startPhotoAssistTransition(async () => {
                 try {
@@ -510,7 +510,7 @@ export function ItemForm({
               });
             }}><XIcon aria-hidden="true" size={18} /></button>
           </div>
-          {photoAssistError ? <p role="alert" className="mt-2 text-sm text-danger">{t.modules.items.photoAssistCloseError}</p> : null}
+          {photoAssistError ? <p role="alert" className="ui-status-danger mt-2 rounded-control px-2 py-1 text-sm">{t.modules.items.photoAssistCloseError}</p> : null}
         </div>
       ) : null}
       <section className="space-y-2">
@@ -569,7 +569,7 @@ export function ItemForm({
         {photoFeedback ? (
           <p
             className={`text-sm ${
-              displayedPhoto ? "text-primary-strong" : "text-danger"
+              displayedPhoto ? "text-accent-text" : "ui-status-danger rounded-control px-2 py-1"
             }`}
           >
             {photoFeedback}
@@ -688,7 +688,7 @@ export function ItemForm({
                 : t.modules.items.addQuickCategory}
             </Button>
             <Link
-              className="text-sm font-semibold text-primary-strong hover:text-primary"
+              className="text-sm font-semibold text-accent-text hover:text-accent-text"
               href={routes.categories}
             >
               {t.modules.items.manageCategories}

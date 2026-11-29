@@ -1,6 +1,9 @@
+import { weatherCopyEn } from "../../weather/copy";
 import type { Dictionary } from "../types";
 
 export const en: Dictionary = {
+  weatherSettings: weatherCopyEn,
+ rhythm: {"title": "Home rhythm", "appearance": "Appearance and weather", "auto": "Dynamic", "light": "Day", "dark": "Night", "motion": "Animations", "preview": "Appearance preview", "now": "Now", "phase": "Time of day", "weather": "Weather — sample data", "none": "Weather is not configured", "sample": "Sample data", "unlocated": "Items without location", "failed": "Could not load count.", "skip": "Skip to content", "dawn": "Dawn", "morning": "Morning", "day": "Day", "evening": "Evening", "night": "Night", "clear": "Clear", "cloud": "Cloudy", "rain": "Rain", "fog": "Fog", "snow": "Snow", "storm": "Storm"},
   globalSearch: {
     title: "Search",
     label: "Object name",
@@ -25,6 +28,8 @@ export const en: Dictionary = {
     tagline: "Everything about your home in one place",
   },
   navigation: {
+    skipToContent: "Skip to content",
+    shortcuts: "Navigation shortcuts",
     closeAddItem: "Close add item",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -96,6 +101,12 @@ export const en: Dictionary = {
     emptyRooms: "No Rooms have been added yet.",
     itemCount: "Items: {count}",
     unlocatedItems: "Without location",
+    rhythmTitle: "Rhythm of home",
+    rhythmDawn: "Dawn",
+    rhythmMorning: "Morning",
+    rhythmDay: "Day",
+    rhythmEvening: "Evening",
+    rhythmNight: "Night",
     widgetReadError: "The module data could not be loaded.",
     allHidden: "All Dashboard modules are hidden.",
     allHiddenHint:
@@ -385,6 +396,7 @@ export const en: Dictionary = {
       clearFilters: "Clear filters",
       activeFilters: "Active filters",
       moreFilters: "More filters",
+      filtersLabel: "Filters",
       addedTime: "Time added",
       anyTime: "Any time",
       dateFrom: "From",
@@ -812,7 +824,7 @@ fields: {
         "Choose which modules are visible on your Dashboard. You control module visibility, not their activation.",
       dashboardPersonalizationScopeHint:
         "Selected modules appear on the Dashboard; deselected ones stay hidden. Modules marked as \u201cSoon\u201d remain functionally inactive, even when visible.",
-      dashboardPersonalizationSave: "Save visibility",
+      dashboardPersonalizationSave: "Save view",
       dashboardPersonalizationSaving: "Saving...",
       testData: "Test data",
       testDataTabs: {

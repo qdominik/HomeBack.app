@@ -1,6 +1,9 @@
+import { weatherCopyPl } from "../../weather/copy";
 import type { Dictionary } from "../types";
 
 export const pl: Dictionary = {
+  weatherSettings: weatherCopyPl,
+ rhythm: {"title": "Rytm domu", "appearance": "Wygląd i pogoda", "auto": "Dynamiczny", "light": "Dzienny", "dark": "Nocny", "motion": "Animacje", "preview": "Podgląd wyglądu", "now": "Teraz", "phase": "Pora dnia", "weather": "Pogoda — dane przykładowe", "none": "Pogoda nie jest ustawiona", "sample": "Dane przykładowe", "unlocated": "Rzeczy bez lokalizacji", "failed": "Nie udało się pobrać liczby rzeczy.", "skip": "Przejdź do treści", "dawn": "Świt", "morning": "Rano", "day": "Dzień", "evening": "Wieczór", "night": "Noc", "clear": "Pogodnie", "cloud": "Pochmurnie", "rain": "Deszcz", "fog": "Mgła", "snow": "Śnieg", "storm": "Burza"},
   globalSearch: {
     title: "Wyszukiwarka",
     label: "Nazwa obiektu",
@@ -25,6 +28,8 @@ export const pl: Dictionary = {
     tagline: "Wszystko o Twoim domu w jednym miejscu",
   },
   navigation: {
+    skipToContent: "Przejdź do treści",
+    shortcuts: "Skróty nawigacyjne",
     closeAddItem: "Zamknij dodawanie przedmiotu",
     openMenu: "Otwórz menu",
     closeMenu: "Zamknij menu",
@@ -96,6 +101,12 @@ export const pl: Dictionary = {
     emptyRooms: "Nie dodano jeszcze żadnych Pomieszczeń.",
     itemCount: "Liczba Rzeczy: {count}",
     unlocatedItems: "Bez lokalizacji",
+    rhythmTitle: "Rytm domu",
+    rhythmDawn: "Świt",
+    rhythmMorning: "Poranek",
+    rhythmDay: "Dzień",
+    rhythmEvening: "Wieczór",
+    rhythmNight: "Noc",
     widgetReadError: "Nie udało się odczytać danych modułu.",
     allHidden: "Wszystkie moduły Dashboardu są ukryte.",
     allHiddenHint:
@@ -385,6 +396,7 @@ export const pl: Dictionary = {
       clearFilters: "Wyczyść filtry",
       activeFilters: "Aktywne filtry",
       moreFilters: "Więcej filtrów",
+      filtersLabel: "Filtry",
       addedTime: "Czas dodania",
       anyTime: "Dowolny czas",
       dateFrom: "Od",
@@ -811,7 +823,7 @@ fields: {
         "Wybierz, które moduły mają być widoczne na Twoim Dashboardzie. Sterujesz widocznością modułów, nie ich aktywacją.",
       dashboardPersonalizationScopeHint:
         "Zaznaczone moduły pojawią się na Dashboardzie, odznaczone zostaną ukryte. Moduły oznaczone jako „Wkrótce” pozostają nieaktywne funkcjonalnie, nawet gdy są widoczne.",
-      dashboardPersonalizationSave: "Zapisz widoczność",
+      dashboardPersonalizationSave: "Zapisz widok",
       dashboardPersonalizationSaving: "Zapisywanie...",
       testData: "Dane testowe",
       testDataTabs: {
