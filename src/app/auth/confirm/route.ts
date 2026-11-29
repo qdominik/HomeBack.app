@@ -4,32 +4,28 @@ import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/lib/routes";
 import { safeAuthReturnPath } from "@/lib/auth/return-path";
 import { getAppBaseUrl } from "@/lib/email/config";
-import { getConfirmationError } from "@/lib/auth/confirmation-error";
+import { classifyConfirmationError, getConfirmationError } from "@/lib/auth/confirmation-error";
 
 export async function GET(request: NextRequest) {
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
   const type = request.nextUrl.searchParams.get("type") as EmailOtpType | null;
   const code = request.nextUrl.searchParams.get("code");
   const next = safeAuthReturnPath(request.nextUrl.searchParams.get("next"));
-  const callbackError = getConfirmationError(request.nextUrl.searchParams);
-  const supabase = await createClient();
-
-  let error: Error | null = null;
-
-  if (callbackError) {
-    error = new Error(callbackError);
-  } else if (tokenHash && type) {
-    const otpType = type === "email" ? "signup" : type;
-    const result = await supabase.auth.verifyOtp({
-      token_hash: tokenHash,
-      type: otpType,
-    });
-    error = result.error;
-  } else if (code) {
-    const result = await supabase.auth.exchangeCodeForSession(code);
-    error = result.error;
-  } else {
-    error = new Error("Missing confirmation token");
+  let error = getConfirmationError(request.nextUrl.searchParams);
+  if (!error) {
+    const supabase = await createClient();
+    if (tokenHash && type) {
+      const result = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: type === "email" ? "signup" : type,
+      });
+      if (result.error) error = classifyConfirmationError(result.error.code);
+    } else if (code) {
+      const result = await supabase.auth.exchangeCodeForSession(code);
+      if (result.error) error = classifyConfirmationError(result.error.code);
+    } else {
+      error = "confirmation_failed";
+    }
   }
 
   let redirectUrl: URL;
@@ -41,7 +37,7 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     redirectUrl.pathname = routes.login;
-    redirectUrl.searchParams.set("error", error?.message === "confirmation_expired" ? "confirmation_expired" : "confirmation_failed");
+    redirectUrl.searchParams.set("error", error);
     if (next) redirectUrl.searchParams.set("next", next);
     return NextResponse.redirect(redirectUrl);
   }

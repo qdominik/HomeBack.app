@@ -53,6 +53,7 @@ export const en: Dictionary = {
     householdSetupDescription:
       "This will be the shared space for your home and family.",
     checkEmailTitle: "Check your email",
+    confirmationLoginRequired: "Sign in with the password you chose during registration to finish setting up your account.",
     checkEmailDescription:
       "We sent a confirmation link. Open it to finish creating your household.",
     email: "Email",
@@ -80,6 +81,7 @@ export const en: Dictionary = {
     },
     errors: {
       confirmationFailed: "The confirmation link is invalid or has expired.",
+      confirmationExpired: "This email confirmation link has expired or has already been used. If you have already confirmed your email address, sign in. Otherwise, request a new confirmation email.",
       emailAlreadyRegistered:
         "An account with this email already exists. Sign in.",
       householdFailed: "We could not create the household.",
