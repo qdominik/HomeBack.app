@@ -64,10 +64,10 @@ export function ItemLocationField({ options, selection, setSelection }: Location
   return <fieldset className="min-w-0 max-w-full space-y-4 border-t border-line pt-5">
     <legend className="sr-only">{t.modules.items.location}</legend>
     <div><h3 className="text-lg font-semibold">{t.modules.items.locationHeading}</h3><p className="mt-1 text-sm text-muted">{t.modules.items.locationIntro}</p></div>
-    <div className="grid min-w-0 grid-cols-2 gap-3">
+    <div className="grid min-w-0 gap-3">
       <IconSelect label={t.modules.items.room} name="room_id" group="room" placeholder={t.modules.items.chooseLocation} choices={options.rooms} value={selection.roomId} onChange={(id) => setSelection(selectItemLocationRoom(id))} />
       <IconSelect label={t.modules.items.storage} name="storage_location_l2_id" group="storage" placeholder={t.modules.items.chooseLocation} choices={storageOptions} value={selection.storageId} disabled={!selection.roomId || !storageOptions.length} onChange={(id) => setSelection((current) => selectItemLocationStorage(current, id))} />
-      <div className="col-span-2"><IconSelect label={t.modules.items.position} name="storage_location_l3_id" group="position" placeholder={t.modules.items.chooseLocation} choices={positionOptions.map((entry) => ({...entry, label: entry.positionName}))} value={selection.positionId} disabled={!selection.storageId || !positionOptions.length} onChange={(id) => setSelection((current) => ({...current, positionId: id}))} /></div>
+      <IconSelect label={t.modules.items.position} name="storage_location_l3_id" group="position" placeholder={t.modules.items.chooseLocation} choices={positionOptions.map((entry) => ({...entry, label: entry.positionName}))} value={selection.positionId} disabled={!selection.storageId || !positionOptions.length} onChange={(id) => setSelection((current) => ({...current, positionId: id}))} />
     </div>
   </fieldset>;
 }
