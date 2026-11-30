@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { classifySignupResult } from "../../src/lib/auth/classify-signup-result";
+import { classifyConfirmationError } from "../../src/lib/auth/confirmation-error";
 
 const confirmedIdentity = [{ identity_id: "identity-1" }];
+
+test("only PKCE verifier errors prompt for password login", () => {
+  for (const code of ["pkce_code_verifier_not_found", "bad_code_verifier"]) {
+    assert.equal(classifyConfirmationError(code), "confirmation_login_required");
+  }
+  for (const code of ["otp_expired", "flow_state_expired"]) {
+    assert.equal(classifyConfirmationError(code), "confirmation_expired");
+  }
+  for (const code of ["unexpected_failure", "flow_state_not_found", undefined]) {
+    assert.equal(classifyConfirmationError(code), "confirmation_failed");
+  }
+});
 
 test("new user with no session is a valid confirmation-required signup", () => {
   assert.equal(

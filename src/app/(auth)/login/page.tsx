@@ -18,7 +18,7 @@ type LoginPageProps = {
 };
 
 const errorMessages: Record<string, string> = {
-  confirmation_expired: "Link potwierdzający adres e-mail jest nieważny lub został już użyty. Zaloguj się, jeśli adres został wcześniej potwierdzony, albo poproś o nową wiadomość potwierdzającą.",
+  confirmation_expired: t.auth.errors.confirmationExpired,
   confirmation_resend_failed: "Nie udało się przygotować ponownego potwierdzenia. Spróbuj ponownie później.",
   confirmation_resend_sent: "Jeśli dla tego adresu oczekuje potwierdzenie, wysłaliśmy nową wiadomość. Sprawdź skrzynkę odbiorczą i spam.",
   confirmation_failed: t.auth.errors.confirmationFailed,
@@ -59,7 +59,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <BrandLogo className="w-44 sm:w-52" priority variant="vertical" />
         </div>
         <h1 className="mt-4 text-2xl font-semibold">{t.auth.loginTitle}</h1>
-        {errorMessage ? (
+        {params.error === "confirmation_login_required" ? (
+          <p role="status" className="ui-status-info mt-4 rounded-md border px-3 py-2 text-sm">
+            {t.auth.confirmationLoginRequired}
+          </p>
+        ) : errorMessage ? (
           <p className="ui-status-danger mt-4 rounded-md border px-3 py-2 text-sm">
             {errorMessage}
           </p>

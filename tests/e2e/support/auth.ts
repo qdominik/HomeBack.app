@@ -134,7 +134,7 @@ export function newE2ECredentials(prefix: string): E2ECredentials {
   };
 }
 
-export async function registerAndConfirmEmail(
+export async function registerAndWaitForEmail(
   page: Page,
   credentials: E2ECredentials,
 ) {
@@ -144,7 +144,10 @@ export async function registerAndConfirmEmail(
   await page.locator('input[name="password"]').fill(credentials.password);
   await page.getByRole("button", { name: /Utw/ }).click();
   await expect(page.getByRole("heading", { name: /Sprawd/ })).toBeVisible();
+}
 
+export async function registerAndConfirmEmail(page: Page, credentials: E2ECredentials) {
+  await registerAndWaitForEmail(page, credentials);
   await confirmLatestEmail(page, credentials.email);
 }
 

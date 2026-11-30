@@ -83,6 +83,7 @@ storm:string;
     householdSetupTitle: string;
     householdSetupDescription: string;
     checkEmailTitle: string;
+    confirmationLoginRequired: string;
     checkEmailDescription: string;
     email: string;
     password: string;
@@ -109,6 +110,7 @@ storm:string;
     };
     errors: {
       confirmationFailed: string;
+      confirmationExpired: string;
       emailAlreadyRegistered: string;
       householdFailed: string;
       invalidCredentials: string;
