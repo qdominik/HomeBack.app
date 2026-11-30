@@ -53,6 +53,7 @@ export const pl: Dictionary = {
     householdSetupDescription:
       "To będzie wspólna przestrzeń dla Twojego domu i rodziny.",
     checkEmailTitle: "Sprawdź skrzynkę e-mail",
+    confirmationLoginRequired: "Zaloguj się hasłem podanym przy rejestracji, aby dokończyć tworzenie konta.",
     checkEmailDescription:
       "Wysłaliśmy link potwierdzający. Po jego otwarciu dokończysz tworzenie gospodarstwa.",
     email: "E-mail",
@@ -80,6 +81,7 @@ export const pl: Dictionary = {
     },
     errors: {
       confirmationFailed: "Link potwierdzający jest nieprawidłowy lub wygasł.",
+      confirmationExpired: "Link potwierdzający adres e-mail jest nieważny lub został już użyty. Zaloguj się, jeśli adres został wcześniej potwierdzony, albo poproś o nową wiadomość potwierdzającą.",
       emailAlreadyRegistered:
         "Konto z tym adresem e-mail już istnieje. Zaloguj się.",
       householdFailed: "Nie udało się utworzyć gospodarstwa.",
