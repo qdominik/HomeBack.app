@@ -2,7 +2,7 @@
 .brand-logo {
   display: block;
   flex-shrink: 0;
-  aspect-ratio: 1043 / 239;
+  aspect-ratio: 1958 / 447;
   color: var(--foreground);
   background-color: currentColor;
   -webkit-mask: url("/brand/hauso-logo.png") center / contain no-repeat;

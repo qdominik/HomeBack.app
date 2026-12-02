@@ -159,7 +159,7 @@ export default async function InvitationAcceptPage() {
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
         <section className="w-full max-w-md rounded-md border border-line bg-surface p-6">
           <div className="mb-4 flex justify-center">
-            <BrandLogo className="w-44 sm:w-52" priority variant="horizontal" />
+            <BrandLogo className="w-44 sm:w-52" variant="horizontal" />
           </div>
           {capturesUrlFragment ? null : <InvitationUrlFragmentCleanup />}
           {content}

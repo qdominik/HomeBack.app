@@ -1,32 +1,59 @@
 import { readFile, writeFile } from "node:fs/promises";
-import sharp from "sharp";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 
-const approved = await readFile(new URL("../docs/design/hauso/source/hauso-do-akceptacji.png", import.meta.url));
-if (createHash("sha256").update(approved).digest("hex") !== "2084b92343b4ebd5221ce7cc755267f71f90c0e70c46fd381dd83e7c9aabccb8") {
-  throw new Error("The approved complete logo export changed; review its geometry first");
+// Resolve the renderer through its declared consumer, rather than a hoisted
+// transitive dependency. package-lock.json pins this exact bundled renderer.
+const requireFromNext = createRequire(import.meta.resolve("next/package.json"));
+const sharp = requireFromNext("sharp");
+const check = process.argv.includes("--check");
+const root = new URL("../", import.meta.url);
+const sourceRoot = new URL("docs/design/hauso/source/", root);
+const hash = bytes => createHash("sha256").update(bytes).digest("hex");
+const manifest = JSON.parse(await readFile(new URL("approved-assets.json", sourceRoot), "utf8"));
+for (const name of ["sharp", "vips", "rsvg"]) {
+  if (sharp.versions[name] !== manifest.renderer[name]) throw new Error(`Unexpected ${name} renderer: ${sharp.versions[name]}`);
 }
-// Remove only transparent canvas, leaving 4 source pixels of clear space.
-// No resampling, font substitution, glyph tracing, or change to the symbol/name gap.
-await sharp(approved).extract({ left: 59, top: 93, width: 1043, height: 239 }).png()
-  .toBuffer().then(bytes => writeFile(new URL("../public/brand/hauso-logo.png", import.meta.url), bytes));
-
-// Copy the approved A paths verbatim. Only the square artboard and color change.
-const source = await readFile(new URL("../docs/design/hauso/source/hauso-do-akceptacji.svg", import.meta.url), "utf8");
-const paths = source.match(/<path\b[^>]*\/>/g);
-if (paths?.length !== 2) throw new Error("Expected the two approved symbol paths");
-const symbol = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 28 200 200"><title>Hauso</title><g fill="#1e382e">${paths.join("")}</g></svg>\n`;
-await writeFile(new URL("../public/brand/hauso-symbol.svg", import.meta.url), symbol);
-
-// Opaque token-colored tile stays readable in both light and dark browser chrome.
-const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="28 28 200 200"><rect x="28" y="28" width="200" height="200" rx="32" fill="#1e382e"/><g fill="#f3f4e8">${paths.join("")}</g></svg>`;
-const png = size => sharp(Buffer.from(tile)).resize(size, size).png().toBuffer();
-await writeFile(new URL("../src/app/icon.png", import.meta.url), await png(512));
-await writeFile(new URL("../src/app/apple-icon.png", import.meta.url), await png(180));
-
-// PNG-compressed ICO entries at their native sizes, with a standard ICO header.
+const verified = async (name, expected) => {
+  const bytes = await readFile(new URL(name, sourceRoot));
+  if (hash(bytes) !== expected) throw new Error(`Source changed: ${name}`);
+  return bytes;
+};
+const owner = await verified(manifest.ownerSvg, manifest.ownerSvgSha256);
+const wordmark = await verified(manifest.wordmarkPng, manifest.wordmarkPngSha256);
+const reference = await verified(manifest.referencePng, manifest.referencePngSha256);
+const source = owner.toString("utf8");
+const paths = [...source.matchAll(/<g transform="([^"]+)">\s*<path d="([^"]+)"[^>]*\/>\s*<\/g>/g)];
+if (paths.length !== 2) throw new Error("Expected the two exact owner path/transform pairs");
+// Both d and transform are copied verbatim, including the owner's second-arm
+// offset. No inferred rotation, thinning, or replacement curve is introduced.
+const geometry = paths.map(p => `<g transform="${p[1]}"><path d="${p[2]}" fill-rule="nonzero"/></g>`).join("");
+const { width, height, viewBox } = manifest.canvas;
+const svg = inside => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${inside}</svg>`);
+const symbolRaw = await sharp(svg(`<g fill="#20382d">${geometry}</g>`)).ensureAlpha().raw().toBuffer();
+const wordRaw = await sharp(wordmark).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const region = manifest.wordmark.region;
+if (wordRaw.info.width !== region.width || wordRaw.info.height !== region.height) throw new Error("Wordmark dimensions changed");
+// The two source regions do not overlap. Copy whole-word RGBA pixels directly,
+// preserving their original antialiasing and the SVG's exact placement.
+for (let row = 0; row < region.height; row++) {
+  const start = row * region.width * 4;
+  wordRaw.data.copy(symbolRaw, ((region.top + row) * width + region.left) * 4, start, start + region.width * 4);
+}
+const referenceRaw = await sharp(reference).ensureAlpha().raw().toBuffer();
+if (!symbolRaw.equals(referenceRaw)) throw new Error("Assembly differs from the owner reference RGBA pixels");
+const logo = await sharp(symbolRaw, { raw: { width, height, channels: 4 } }).extract(manifest.logoRegion).png().toBuffer();
+const symbol = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="59 8 140 140"><title>Hauso</title><g fill="#1e382e">${geometry}</g></svg>\n`);
+const tile = rounded => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="59 8 140 140"><rect x="59" y="8" width="140" height="140"${rounded ? ' rx="22.4"' : ""} fill="#1e382e"/><g fill="#f3f4e8">${geometry}</g></svg>`);
+const png = (size, rounded = true) => sharp(tile(rounded)).resize(size, size).png().toBuffer();
+const appIcon = await png(512);
+// Apple applies its own mask. Deliver a full opaque square, with no rounded
+// corners in the source and verify every decoded alpha value explicitly.
+const appleIcon = await png(180, false);
+const appleRaw = await sharp(appleIcon).ensureAlpha().raw().toBuffer();
+for (let i = 3; i < appleRaw.length; i += 4) if (appleRaw[i] !== 255) throw new Error("Apple icon is not fully opaque");
 const sizes = [16, 32, 48];
-const images = await Promise.all(sizes.map(png));
+const images = await Promise.all(sizes.map(size => png(size)));
 const directory = Buffer.alloc(6 + sizes.length * 16);
 directory.writeUInt16LE(1, 2);
 directory.writeUInt16LE(sizes.length, 4);
@@ -40,5 +67,20 @@ images.forEach((bytes, i) => {
   directory.writeUInt32LE(offset, entry + 12);
   offset += bytes.length;
 });
-await writeFile(new URL("../src/app/favicon.ico", import.meta.url), Buffer.concat([directory, ...images]));
-console.log("Generated Hauso logo, symbol, 16/32/48 favicon, 180 apple icon and 512 app icon.");
+const outputs = new Map([
+  ["public/brand/hauso-logo.png", logo],
+  ["public/brand/hauso-symbol.svg", symbol],
+  ["src/app/icon.png", appIcon],
+  ["src/app/apple-icon.png", appleIcon],
+  ["src/app/favicon.ico", Buffer.concat([directory, ...images])],
+]);
+const checksums = Buffer.from([...outputs].map(([path, bytes]) => `${hash(bytes)}  ${path}`).join("\n") + "\n");
+outputs.set("docs/design/hauso/exports.sha256", checksums);
+for (const [path, bytes] of outputs) {
+  if (check) {
+    if (!(await readFile(new URL(path, root))).equals(bytes)) throw new Error(`Stale export: ${path}`);
+  } else {
+    await writeFile(new URL(path, root), bytes);
+  }
+}
+console.log(`Hauso ${check ? "verified" : "generated"}: owner geometry, frozen Constantia wordmark, Apple 180x180 alpha=255, icon 512, ICO 16/32/48. Renderer sharp ${sharp.versions.sharp}.`);

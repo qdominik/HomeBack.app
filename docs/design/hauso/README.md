@@ -1,99 +1,125 @@
-# Hauso — wdrożenie zaakceptowanego logo
+# Hauso — wariant właściciela „1 · Subtelnie cieńszy”
 
-Zakres zatwierdzony przez właściciela 2026-12-02: „Wspólna przestrzeń”,
-A „Subtelniejszy”, napis „hauso” Constantia, wariant 3. Baza brancha:
-`3146596570f496200bcc99ff895ec23cdcee9532`, aktualny `origin/main` po scalonym
-[PR #175](https://github.com/qdominik/HomeBack.app/pull/175).
-Odbiór właścicielski dotyczy Preview; bez merge, tagu i ręcznych zmian Production.
-#174 pozostaje w backlogu.
+Autorytatywna decyzja właściciela z 2026-12-02 zastępuje wcześniejszy Wzorzec.
+Źródło: `C:\Users\qdomi\Desktop\Homeback.app\design\hauso-logo\rytm-cztery\wlasciciel-cienszy-1.svg`.
+Napis pozostaje „hauso”, Constantia, wariant 3. Układ całego znaku, proporcje,
+położenie obu ramion oraz odstęp symbol–napis pochodzą z tego samego SVG.
 
-## Materiały i zachowanie geometrii
+PR #176 pozostaje draftem do ponownego review C i odbioru właścicielskiego.
+Bez merge, tagu i ręcznych zmian Production. #174 pozostaje w backlogu.
+Baza brancha `3146596570f496200bcc99ff895ec23cdcee9532` zawiera scalony PR #175.
+Poprzedni head: `b10686fdb5e41cf90376a35817253fd715251d19`.
 
-Oryginały: `C:\Users\qdomi\Desktop\Homeback.app\design\hauso-logo\rytm-cztery\`.
-W `source/` zachowano niezmienione pliki:
+## Jednoznaczne źródła
 
-| Plik | SHA-256 |
-| --- | --- |
-| `a-kroje-pisma.png` | `06fdb8e2b8aba473b7f017e3d9c3296805ab70f0b81190f04cd79abb280de066` |
-| `a-kroje-pisma.svg` | `ccee932b89dbf0c69c58cf25e8d15d9277348c372ec1e234b284304da684ab3f` |
-| `hauso-do-akceptacji.svg` | `69b418dd1d5281f882d07ce1bedb212c4ea85810d479e3f13e4972f2ccff92ea` |
-| `hauso-do-akceptacji.png` | `2084b92343b4ebd5221ce7cc755267f71f90c0e70c46fd381dd83e7c9aabccb8` |
+W `source/approved-assets.json` zapisano nazwy, sumy SHA-256, wymiary, położenie
+napisu i wersje renderera. Plik właściciela jest przechowywany bajt w bajt;
+`.gitattributes` zapobiega konwersji jego końców linii.
 
-Osobny eksport odpowiada trzeciej pozycji planszy, a dwie ścieżki symbolu
-są identyczne w obu SVG. Nie korzystamy z późniejszych eksperymentów grubości,
-linii pomocniczych ani przesunięcia symbolu. Nie brakowało samodzielnego eksportu.
+| Materiał | SHA-256 | Rola |
+| --- | --- | --- |
+| `source/wlasciciel-cienszy-1.svg` | `d05f37f263dac7ce0ff20fdbd987547c34ab84eea640abfd22e3952ee498d761` | Autorytatywna geometria i układ |
+| `source/wlasciciel-cienszy-1-reference.png` | `f5e4e24636cc8b3e0c40bf48435744d894ee505b3e03dc30d14aff69f8b7f1b7` | Referencyjny render całego źródłowego SVG, 4× |
+| `source/hauso-wordmark-constantia.png` | `0d2e40ddcf17b3020dddd789f00a6448965c02d025b7ca44a227b7d99755f127` | Zamrożona grafika całego słowa, bez zależności od fontu przy regeneracji |
 
-PNG 1392×400 zawiera cały napis wyrenderowany w zaakceptowanym kroju.
-Eksport aplikacji usuwa wyłącznie przezroczyste marginesy: prostokąt
-`left=59, top=93, width=1043, height=239`, z 4 px zapasu do obwiedni alfa.
-Porównanie RGBA tego wycinka z eksportem aplikacji daje identyczne piksele.
-Nie zmieniono proporcji, liter, symbolu ani odstępu między nimi. Maska alfa
-pozwala przyjąć `--foreground` z istniejącej palety, również podczas płynnego
-przejścia wieczornego. Rozmiar eksportu znacznie przekracza maksymalny rozmiar
-256 CSS px (także przy DPR 3). Proporcje są zarezerwowane w CSS przed pobraniem
-obrazu; maska nie wpływa na układ po załadowaniu.
+Referencyjny render i grafika słowa zostały przygotowane z powyższego SVG na
+Windows, z lokalną Constantią Regular. Zachowano `font-size:142px`,
+`letter-spacing:-2.84px`, transformację napisu
+`matrix(1,0,0,1,205.525547,130.658103)` i pozycje źródłowe. Fontu nie kopiujemy do
+repozytorium. Jego lokalny SHA-256 zapisano w manifeście wyłącznie jako informację
+odtwarzania etapu przygotowania grafiki. Regeneracja eksportów nie wymaga fontu.
 
-Symbol SVG kopiuje obie ścieżki bez zmian; kwadratowe pole `28 28 200 200`
-obejmuje wszystkie zaokrąglenia. Ikony korzystają z tych samych ścieżek,
-na nieprzezroczystym tle `--ink-900` z wypełnieniem `--mist-100`:
-favicon ICO 16/32/48 px, Apple 180 px, ikona aplikacji 512 px.
-Istniejąca aplikacja nie ma manifestu ani service workera; nie dodajemy PWA.
+Generator kopiuje dokładne `d` i obie macierze `transform` z wybranego SVG.
+Nie zastępuje drugiego ramienia domyślną rotacją ani nie oblicza cieńszych krzywych.
+Pełne logo składa we współrzędnych źródła 620×180, w skali 4×. Piksele RGBA całego
+słowa są kopiowane bez ponownego próbkowania. Złożenie jest porównywane piksel
+w piksel z renderem referencyjnym przed eksportem.
 
-Odtworzenie zasobów: `node scripts/generate-hauso-icons.mjs` po `npm ci`.
-Skrypt korzysta z istniejącego `sharp` w drzewie Next, bez nowych zależności.
+Usunięto jedynie przezroczysty margines: `left=274, top=88, width=1958,
+height=447`, z 4 px zapasu. CSS rezerwuje proporcje `1958/447`. Sam symbol ma
+kwadratowe pole `59 8 140 140`; zmiana pola nie zmienia jego geometrii.
+Kolor pełnego logo i symbolu w aplikacji pochodzi z istniejącego `--foreground`.
+Inter/Fraunces interfejsu pozostają bez zmian.
 
-## Typografia i licencja
+## Eksporty i odtwarzalność
 
-Inter oraz Fraunces i ich konfiguracja pozostają bez zmian. Constantia występuje
-wyłącznie w gotowej grafice całego słowa. Nie dołączamy TTF/OTF/WOFF, nie
-konwertujemy fontu i nie serwujemy go klientom. Źródłowy SVG zachowuje odniesienie
-do lokalnej Constantii i służy wyłącznie dokumentacji; aplikacja go nie renderuje.
+Aktualne sumy wszystkich eksportów: [exports.sha256](exports.sha256).
 
-[Microsoft Font FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
-dopuszcza tworzenie logo oraz używanie w aplikacji grafiki całego słowa przy
-zwykłej licencji Windows, z zastrzeżeniem oprogramowania ograniczonego do użytku
-domowego, uczniowskiego lub niekomercyjnego. Ta sama strona nie daje prawa do
-dystrybucji fontu ani self-hostingu/konwersji do webfontu.
+| Eksport | Wymiary | Kształt tła / alfa |
+| --- | --- | --- |
+| `public/brand/hauso-logo.png` | 1958×447 | Przezroczyste tło, cały znak |
+| `public/brand/hauso-symbol.svg` | viewBox 59 8 140 140 | Przezroczyste tło, ścieżki właściciela |
+| `src/app/favicon.ico` | wpisy 16/32/48 px | Zaokrąglona ciemna płytka, przezroczyste narożniki |
+| `src/app/icon.png` | 512×512 | Zaokrąglona ciemna płytka, przezroczyste narożniki |
+| `src/app/apple-icon.png` | 180×180 | Pełny nieprzezroczysty kwadrat, bez wstępnego zaokrąglania |
+
+Ikony używają wartości istniejących tokenów `--ink-900` (#1e382e) i `--mist-100`
+(#f3f4e8). Generator jawnie sprawdza alfa=255 dla każdego z 32 400 pikseli ikony
+Apple. Aplikacja nie ma manifestu ani service workera; nie dodajemy PWA.
+
+Po czystym `npm ci`, na Node 24.18.0 / npm 11.16.0:
+
+```text
+node scripts/generate-hauso-icons.mjs
+node scripts/generate-hauso-icons.mjs --check
+```
+
+Renderer jest rozwiązywany przez `createRequire` z pakietu Next, który deklaruje
+`sharp`, zamiast polegania na hoistingu zależności przechodniej. Lockfile pinuje
+sharp 0.35.5, vips 8.18.7 i rsvg 2.63.2; generator sprawdza te wersje. Nie dodano
+zależności. `--check` nie zapisuje plików: sprawdza źródła, zgodność z referencją,
+alfa Apple i identyczność bajtów każdego eksportu i pliku sum. CI uruchamia ten
+sam check na Linux po czystym `npm ci`. Ponowne lokalne generowanie daje te same
+sumy kontrolne. Nie ma renderowania tekstu/fontów podczas tej regeneracji.
+
+## Preload i dostępność
+
+Jedna deklaracja preloadu pełnego logo znajduje się w `src/app/layout.tsx`.
+`BrandLogo` nie emituje preloadu dla każdej instancji. Preview sprawdza liczbę
+odwołań DOM i pobrań zasobu. Komponent zachowuje rolę obrazu i nazwę `Hauso`;
+link nagłówka prowadzi do `/dashboard`, ma obszar dotykowy i widoczny fokus.
+Wymuszone kolory używają `CanvasText`, zachowując maskę.
+
+Pełny znak: logowanie, wszystkie stany rejestracji, przyjęcie zaproszenia i większy
+nagłówek. Poniżej 640 px nagłówek używa symbolu 48 px; na tablecie pełnego znaku
+208 px, od 1024 px — 256 px. Formularze używają pełnego znaku 176/208 px.
+
+## Typografia i prawa
+
+Constantia dotyczy wyłącznie gotowej grafiki całego słowa. Nie dołączamy ani nie
+serwujemy TTF/OTF/WOFF. [Microsoft Font FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq)
+dopuszcza logo i grafikę całego słowa w aplikacji przy zwykłej licencji Windows,
+z zastrzeżeniem oprogramowania ograniczonego do użytku domowego, uczniowskiego
+lub niekomercyjnego. Self-hosting lub dystrybucja fontu wymaga oddzielnych praw.
 [Strona Constantii](https://learn.microsoft.com/en-us/typography/font-list/constantia)
 wskazuje Microsoft jako właściciela i osobne licencje rozszerzone przez Tiro lub
-Monotype. Sprawdzono 2026-12-02. Używamy dostarczonego eksportu graficznego;
-ewentualna przyszła dystrybucja fontu wymaga oddzielnej licencji.
+Monotype. Źródłowy SVG z tekstem służy dokumentacji; aplikacja go nie renderuje.
 
-## Miejsca wymiany i dostępność
+## Historia — poprzedni Wzorzec
 
-- `BrandLogo`: jeden dostępny obraz z nazwą `Hauso` z lokalnego słownika;
-  pełny znak, symbol i wariant responsywny.
-- Nagłówek wspólny dla aplikacji i auth: symbol 48 px poniżej 640 px,
-  pełny znak 208 px na tablecie i 256 px od 1024 px. Link nadal prowadzi do
-  `/dashboard`, zamyka menu i zachowuje wskaźnik fokusu oraz obszar dotykowy.
-- Logowanie, wszystkie stany rejestracji oraz przyjęcie zaproszenia: pełny
-  znak 176/208 px. Widoczna nazwa w stanie rejestracji zaproszenia: Hauso.
-- Tytuł karty przeglądarki i dostępna nazwa marki w PL/EN: Hauso.
-- `favicon.ico`, `icon.png`, `apple-icon.png`: zastąpione; stare, nieużywane
-  grafiki HomeBack usunięte z `public/brand`.
-- Tryb wymuszonych kolorów używa `CanvasText`, zachowując maskę.
+`source/a-kroje-pisma.svg/png` i `source/hauso-do-akceptacji.svg/png` pozostają
+wyłącznie materiałem historycznym wcześniejszego Wzorca z commitów `3864f48`
+i `b10686f`. Nie są wejściem aktualnego generatora. Podobnie wiersz „Wzorzec ·
+poprawki właściciela” z planszy `wlasciciel-dwie-wersje.png` jest historycznym
+punktem porównania, a nie obecnie wybranym symbolem.
 
-MVP: zmiana prezentacji istniejącej marki, bez nowych modułów, tras i zależności.
-Baza danych, RLS, uprawnienia, konfiguracja uwierzytelniania, domeny, e-maile,
-cookie i identyfikatory usług pozostają poza zmianą. Zastane szablony/konfiguracja
-wiadomości oraz historyczna dokumentacja HomeBack nie są globalnie zamieniane.
-Nie wysyłano wiadomości testowych.
+Poprzednie 54 zrzuty PR dotyczą starego symbolu. Ich opisy viewportów nie
+zapisywały kompletnego zestawu SHA/URL/viewport/innerWidth/DPR; część obrazów
+ma szerokości 375/804/1424 piksele. Nie stanowią dowodu odbioru bieżącego wariantu.
+Zachowujemy je jako historię i oznaczamy erratą w PR. Nowa macierz obejmuje
+logowanie i zalogowany dashboard: 390/820/1440 CSS px × jasny/wieczorny/ciemny.
+Każda próba ma osobny zapis rzeczywistego URL, SHA, żądanego viewportu,
+`window.innerWidth`, `window.innerHeight`, `devicePixelRatio` oraz wymiary obrazu.
 
-## Weryfikacja
+## Zakres i uwagi poza logo
 
-Node 24.18.0 / npm 11.16.0: czyste `npm ci` (audit 0), `check:env -- --example`,
-`test:logic` (12 + 416 + 38, fail 0), lint i jawny `tsc --noEmit`: PASS.
-Build: PASS. Źródłowe ścieżki symbolu i piksele wycinka PNG sprawdzone bez
-rysowania zastępczych kształtów. Zaktualizowano istniejące asercje dostępnych nazw
-w testach nawigacji i zaproszeń, zachowując pozostałe asercje.
+Bez zmian bazy, RLS, uprawnień, domen, adresów e-mail, cookie, identyfikatorów
+usług i konfiguracji logowania. Pełny rebranding wiadomości i identyfikatorów
+pozostaje osobnym zadaniem; #174 nie jest realizowane. Zastane ostrzeżenia lintu
+w referencjach UI01/UI02 oraz szersze uwagi do układu, pogody i nawigacji zapisujemy
+jako backlog, nie zmieniamy tych mechanizmów przy poprawce logo.
 
-Pierwsze pełne CI ujawniło założenie testu nawigacji gościa: kliknięcie tytułu
-logowania miało oznaczać kliknięcie poza menu. Po zmniejszeniu pionowego miejsca
-zajmowanego przez logo ten punkt jest przykryty otwartym menu (log Playwright:
-link „Ustawienia” przechwytuje wskaźnik). Test klika teraz lewy margines `main`,
-po jawnym potwierdzeniu widoczności menu, i nadal wymaga jego zamknięcia.
-Nie używa `force`, zwiększonego timeoutu, skip ani zmiany zachowania aplikacji.
-
-Wyniki rzeczywistego Preview, pełne SHA, warianty i zrzuty oraz link do pełnego CI
-publikowanego headu są dołączane do draft PR. Sam lokalny build nie stanowi
-potwierdzenia tych kontroli. Odbiór właścicielski pozostaje wymagany.
+Ocena Team B zmian `mobile-navigation.spec.ts` i `roles-invites.spec.ts`: PASS,
+statyczne porównanie headu `b10686f` z bazą. Zachowano asercje (127→128 i 37→37),
+bez nowych force/skip/timeoutów. Pełny wynik i ograniczenia są w tabeli odpowiedzi
+PR. Po publikacji nowego headu wymagane są pełne CI i ponowne review C.
