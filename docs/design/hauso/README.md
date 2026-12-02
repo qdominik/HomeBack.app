@@ -74,11 +74,12 @@ sumy kontrolne. Nie ma renderowania tekstu/fontów podczas tej regeneracji.
 
 ## Preload i dostępność
 
-Jedno wywołanie `ReactDOM.preload` pełnego logo znajduje się w `src/app/layout.tsx`.
-React deduplikuje zasób również po przejściu z logowania do dashboardu; nie
-umieszczamy dodatkowego surowego znacznika `<link>` w `head`.
-`BrandLogo` nie emituje preloadu dla każdej instancji. Preview sprawdza liczbę
-odwołań DOM i pobrań zasobu. Komponent zachowuje rolę obrazu i nazwę `Hauso`;
+Logo nie ma jawnego preloadu. Maski CSS pobierają używany wariant; mobilny
+dashboard nie pobiera nieużywanego pełnego znaku. Usunięto preload zarówno
+z komponentu, jak i z root layout, aby uniknąć dwóch żądań tego samego zasobu
+w trybach pobierania obrazu i maski. Preview sprawdza odwołania DOM i żądania
+sieciowe, również po nawigacji. Rozmiary CSS są rezerwowane przed pobraniem maski.
+Komponent zachowuje rolę obrazu i nazwę `Hauso`;
 link nagłówka prowadzi do `/dashboard`, ma obszar dotykowy i widoczny fokus.
 Wymuszone kolory używają `CanvasText`, zachowując maskę.
 
