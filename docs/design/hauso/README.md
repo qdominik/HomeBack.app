@@ -87,6 +87,13 @@ Build: PASS. Źródłowe ścieżki symbolu i piksele wycinka PNG sprawdzone bez
 rysowania zastępczych kształtów. Zaktualizowano istniejące asercje dostępnych nazw
 w testach nawigacji i zaproszeń, zachowując pozostałe asercje.
 
+Pierwsze pełne CI ujawniło założenie testu nawigacji gościa: kliknięcie tytułu
+logowania miało oznaczać kliknięcie poza menu. Po zmniejszeniu pionowego miejsca
+zajmowanego przez logo ten punkt jest przykryty otwartym menu (log Playwright:
+link „Ustawienia” przechwytuje wskaźnik). Test klika teraz lewy margines `main`,
+po jawnym potwierdzeniu widoczności menu, i nadal wymaga jego zamknięcia.
+Nie używa `force`, zwiększonego timeoutu, skip ani zmiany zachowania aplikacji.
+
 Wyniki rzeczywistego Preview, pełne SHA, warianty i zrzuty oraz link do pełnego CI
 publikowanego headu są dołączane do draft PR. Sam lokalny build nie stanowi
 potwierdzenia tych kontroli. Odbiór właścicielski pozostaje wymagany.

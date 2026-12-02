@@ -412,7 +412,10 @@ test("guest menu and search controls fit mobile, tablet and desktop", async ({ p
     await toggle.click();
     await expect(menu).not.toBeVisible();
     await toggle.click();
-    await page.getByRole("heading", { name: "Logowanie" }).click();
+    // The compact logo can place the heading underneath the floating menu.
+    // Use the main's left gutter to exercise an actual outside pointer click.
+    await expect(menu).toBeVisible();
+    await page.getByRole("main").click({ position: { x: 5, y: 5 } });
     await expect(menu).not.toBeVisible();
     const trigger = header.getByRole("button", { name: "Wyszukiwarka", exact: true });
     const dialog = page.getByRole("dialog", { name: "Wyszukiwarka" });
