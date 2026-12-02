@@ -5,6 +5,7 @@
 @import "../components/ui/ui-control.css";
 @import "../components/ui/dialog.css";
 @import "../styles/rhythm-shell.css";
+@import "../styles/brand.css";
 
 @theme inline {
   --color-background: var(--background);

@@ -8,8 +8,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "HomeBack.app",
-    template: "%s | HomeBack.app",
+    default: "Hauso",
+    template: "%s | Hauso",
   },
   description: "Domowa baza rzeczy, dokumentow i lokalizacji.",
   icons: {

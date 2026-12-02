@@ -94,7 +94,7 @@ export default async function InvitationAcceptPage() {
         <div className="text-center">
           <StateMessage
             description={`Utwórz konto dla ${inspection.invitation_email}, potwierdź adres e-mail i wróć do zaproszenia.`}
-            title="Utwórz konto HomeBack"
+            title="Utwórz konto Hauso"
           />
           <Link className="mt-6 inline-flex h-11 items-center rounded-md border border-primary-graphic bg-primary px-5 text-sm font-semibold text-on-primary" href={authLink(routes.register, inspection.invitation_email)}>
             Zarejestruj się
@@ -159,7 +159,7 @@ export default async function InvitationAcceptPage() {
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
         <section className="w-full max-w-md rounded-md border border-line bg-surface p-6">
           <div className="mb-4 flex justify-center">
-            <BrandLogo className="w-44 sm:w-52" priority variant="vertical" />
+            <BrandLogo className="w-44 sm:w-52" priority variant="horizontal" />
           </div>
           {capturesUrlFragment ? null : <InvitationUrlFragmentCleanup />}
           {content}

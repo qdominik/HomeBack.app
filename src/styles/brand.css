@@ -1,0 +1,32 @@
+/* Reserve the approved export's aspect ratio before its mask has loaded. */
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 1043 / 239;
+  color: var(--foreground);
+  background-color: currentColor;
+  -webkit-mask: url("/brand/hauso-logo.png") center / contain no-repeat;
+  mask: url("/brand/hauso-logo.png") center / contain no-repeat;
+  mask-mode: alpha;
+}
+
+.brand-logo-icon {
+  aspect-ratio: 1;
+  -webkit-mask-image: url("/brand/hauso-symbol.svg");
+  mask-image: url("/brand/hauso-symbol.svg");
+}
+
+@media (max-width: 639px) {
+  .brand-logo-responsive {
+    aspect-ratio: 1;
+    -webkit-mask-image: url("/brand/hauso-symbol.svg");
+    mask-image: url("/brand/hauso-symbol.svg");
+  }
+}
+
+@media (forced-colors: active) {
+  .brand-logo {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

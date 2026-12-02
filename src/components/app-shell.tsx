@@ -67,7 +67,7 @@ export function AppHeader({ authenticated = false, account }: { authenticated?: 
     <header className="relative z-20 border-b border-line bg-surface shadow-card">
       <div className="mx-auto flex h-24 w-full max-w-content sm:h-28 items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <Link aria-label={t.app.name} className="block min-w-0 p-1 focus-visible:outline-2 focus-visible:outline-focus" href={routes.dashboard} onClick={() => setMenuOpen(false)}>
-          <BrandLogo className="w-52 max-w-full sm:w-64" priority variant="horizontal" />
+          <BrandLogo className="w-12 max-w-full sm:w-52 lg:w-64" priority variant="responsive" />
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           {account?.itemCreateOptions ? <ItemCreateDialog options={account.itemCreateOptions} /> : null}

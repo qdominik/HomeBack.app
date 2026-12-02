@@ -208,7 +208,7 @@ for (const width of [390, 768, 1280]) {
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     }
     await page.screenshot({ path: `test-results/authenticated-navigation-${width}.png`, fullPage: true });
-    const logo = header.getByRole("link", { name: "HomeBack.app" });
+    const logo = header.getByRole("link", { name: "Hauso" });
     const logoBox = await logo.boundingBox();
     const addBox = await header.getByRole("button", { name: "Dodaj przedmiot", exact: true }).boundingBox();
     expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(addBox!.x);
@@ -426,7 +426,7 @@ test("guest menu and search controls fit mobile, tablet and desktop", async ({ p
       await expect(dialog).not.toBeVisible();
       await expect(trigger).toBeFocused();
     }
-    await expect(header.getByRole("link", { name: "HomeBack.app" })).toHaveAttribute("href", "/dashboard");
+    await expect(header.getByRole("link", { name: "Hauso" })).toHaveAttribute("href", "/dashboard");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
