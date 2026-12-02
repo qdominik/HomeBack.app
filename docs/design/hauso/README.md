@@ -74,7 +74,9 @@ sumy kontrolne. Nie ma renderowania tekstu/fontów podczas tej regeneracji.
 
 ## Preload i dostępność
 
-Jedna deklaracja preloadu pełnego logo znajduje się w `src/app/layout.tsx`.
+Jedno wywołanie `ReactDOM.preload` pełnego logo znajduje się w `src/app/layout.tsx`.
+React deduplikuje zasób również po przejściu z logowania do dashboardu; nie
+umieszczamy dodatkowego surowego znacznika `<link>` w `head`.
 `BrandLogo` nie emituje preloadu dla każdej instancji. Preview sprawdza liczbę
 odwołań DOM i pobrań zasobu. Komponent zachowuje rolę obrazu i nazwę `Hauso`;
 link nagłówka prowadzi do `/dashboard`, ma obszar dotykowy i widoczny fokus.
