@@ -48,3 +48,14 @@ On the next typescript-eslint update, check the new consumer's declared range
 and rerun the full audit. Remove the exception when the upstream dependency
 resolves safely. Its exact parent-version guard ensures a future parser
 cannot silently inherit this exception without another compatibility review.
+
+## Removal on 2026-12-01
+
+The TypeScript ESLint family now resolves to 8.74.0 within the
+`eslint-config-next` ^8.56.0 range. Its typescript-estree package declares
+`minimatch` ^11.0.1, so the version-specific override is no longer needed.
+The lockfile resolves 11.0.10, outside the affected ranges of
+[GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw),
+[GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+and [GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75).
+The separate Next ESLint fast-glob adapter remains in place.
