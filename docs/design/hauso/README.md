@@ -5,10 +5,11 @@ Autorytatywna decyzja właściciela z 2026-12-02 zastępuje wcześniejszy Wzorze
 Napis pozostaje „hauso”, Constantia, wariant 3. Układ całego znaku, proporcje,
 położenie obu ramion oraz odstęp symbol–napis pochodzą z tego samego SVG.
 
-PR #176 pozostaje draftem do ponownego review C i odbioru właścicielskiego.
+PR #176 pozostaje draftem do końcowego odbioru koloru przez właściciela.
+Wcześniejsze akceptacje kształtu, proporcji i typografii pozostają ważne.
 Bez merge, tagu i ręcznych zmian Production. #174 pozostaje w backlogu.
 Baza brancha `3146596570f496200bcc99ff895ec23cdcee9532` zawiera scalony PR #175.
-Poprzedni head: `b10686fdb5e41cf90376a35817253fd715251d19`.
+Head zaakceptowanego kształtu i typografii: `1e6f7ae78b30f9d124631df97081964255fa593c`.
 
 ## Jednoznaczne źródła
 
@@ -38,7 +39,14 @@ w piksel z renderem referencyjnym przed eksportem.
 Usunięto jedynie przezroczysty margines: `left=274, top=88, width=1958,
 height=447`, z 4 px zapasu. CSS rezerwuje proporcje `1958/447`. Sam symbol ma
 kwadratowe pole `59 8 140 140`; zmiana pola nie zmienia jego geometrii.
-Kolor pełnego logo i symbolu w aplikacji pochodzi z istniejącego `--foreground`.
+Kolor pełnego logo i symbolu w aplikacji pochodzi z istniejącej roli
+`--primary-graphic`: `--green-700` na jasnych powierzchniach, `--mint-300` na
+ciemnych. W automatycznym przejściu wieczornym istniejący resolver dobiera
+chromatyczny odcień zieleni, utrzymując kontrast co najmniej 3:1 na powierzchniach
+aplikacji. Logo nie używa neutralnej roli `--foreground`; globalne kolory tekstu
+pozostają bez zmian. Wymuszone kolory nadal używają `CanvasText`.
+Akceptacja geometrii, proporcji i Constantii pozostaje ważna; korekta koloru po
+headzie `1e6f7ae78b30f9d124631df97081964255fa593c` ich nie zmienia.
 Inter/Fraunces interfejsu pozostają bez zmian.
 
 ## Eksporty i odtwarzalność

@@ -3,7 +3,8 @@
   display: block;
   flex-shrink: 0;
   aspect-ratio: 1958 / 447;
-  color: var(--foreground);
+  /* Chromatic green/mint role keeps contrast across the twilight surfaces. */
+  color: var(--primary-graphic);
   background-color: currentColor;
   -webkit-mask: url("/brand/hauso-logo.png") center / contain no-repeat;
   mask: url("/brand/hauso-logo.png") center / contain no-repeat;
