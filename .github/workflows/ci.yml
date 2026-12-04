@@ -39,6 +39,9 @@ jobs:
       - name: Check whitespace
         run: git diff --check
 
+      - name: Verify Hauso brand exports
+        run: node scripts/generate-hauso-icons.mjs --check
+
       - name: Run logic tests
         run: npm run test:logic
 

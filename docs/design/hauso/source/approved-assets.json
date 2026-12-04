@@ -1,0 +1,39 @@
+{
+  "selection": "1 · Subtelnie cieńszy",
+  "ownerSvg": "wlasciciel-cienszy-1.svg",
+  "ownerSvgSha256": "d05f37f263dac7ce0ff20fdbd987547c34ab84eea640abfd22e3952ee498d761",
+  "referencePng": "wlasciciel-cienszy-1-reference.png",
+  "referencePngSha256": "f5e4e24636cc8b3e0c40bf48435744d894ee505b3e03dc30d14aff69f8b7f1b7",
+  "wordmarkPng": "hauso-wordmark-constantia.png",
+  "wordmarkPngSha256": "0d2e40ddcf17b3020dddd789f00a6448965c02d025b7ca44a227b7d99755f127",
+  "wordmark": {
+    "family": "Constantia",
+    "size": 142,
+    "letterSpacing": -2.84,
+    "sourceTransform": "matrix(1,0,0,1,205.525547,130.658103)",
+    "region": {
+      "left": 836,
+      "top": 104,
+      "width": 1392,
+      "height": 427
+    }
+  },
+  "canvas": {
+    "width": 2480,
+    "height": 720,
+    "viewBox": "0 0 620 180",
+    "scale": 4
+  },
+  "logoRegion": {
+    "left": 274,
+    "top": 88,
+    "width": 1958,
+    "height": 447
+  },
+  "renderer": {
+    "sharp": "0.35.5",
+    "vips": "8.18.7",
+    "rsvg": "2.63.2"
+  },
+  "localFontSha256": "495577bf8ef74deab6ecc2e7acf63cd966184148f9bc2044a1068cd58501577e"
+}

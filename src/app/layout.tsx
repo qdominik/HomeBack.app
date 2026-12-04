@@ -8,8 +8,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "HomeBack.app",
-    template: "%s | HomeBack.app",
+    default: "Hauso",
+    template: "%s | Hauso",
   },
   description: "Domowa baza rzeczy, dokumentow i lokalizacji.",
   icons: {
@@ -27,7 +27,9 @@ export default async function RootLayout({
   try { initial = await loadInitialAtmosphere(); } catch { /* neutral fallback */ }
   return (
     <html suppressHydrationWarning lang="pl" className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}>
-      <head><script dangerouslySetInnerHTML={{ __html: appearanceBootstrap(initial.preferences.mode, initial.preferences.motion) }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap(initial.preferences.mode, initial.preferences.motion) }} />
+      </head>
       <body className="min-h-full flex flex-col"><AppearanceProvider key={initial.userId} initial={initial}>{children}</AppearanceProvider></body>
     </html>
   );

@@ -93,7 +93,7 @@ test("new account keeps the invitation through registration and email confirmati
   await signOut(page);
 
   await page.goto(invitation.link);
-  await expect(page.getByRole("heading", { name: "Utwórz konto HomeBack" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Utwórz konto Hauso" })).toBeVisible();
   await expect(page).toHaveURL(/\/invite\/accept$/);
   await page.getByRole("link", { name: "Zarejestruj się" }).click();
   await expect(page.locator('input[name="email"]')).toHaveValue(invitee.email);

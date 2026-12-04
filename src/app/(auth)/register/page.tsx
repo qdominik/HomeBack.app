@@ -71,7 +71,7 @@ export default async function RegisterPage({
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
         <section className="w-full max-w-sm rounded-md border border-line bg-surface p-6 text-center">
           <div className="flex justify-center">
-            <BrandLogo className="w-44 sm:w-52" priority variant="vertical" />
+            <BrandLogo className="w-44 sm:w-52" variant="horizontal" />
           </div>
           <h1 className="mt-3 text-2xl font-semibold">
             {t.auth.checkEmailTitle}
@@ -107,7 +107,7 @@ export default async function RegisterPage({
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
         <section className="w-full max-w-sm rounded-md border border-line bg-surface p-6">
           <div className="flex justify-center">
-            <BrandLogo className="w-44 sm:w-52" priority variant="vertical" />
+            <BrandLogo className="w-44 sm:w-52" variant="horizontal" />
           </div>
           <h1 className="mt-4 text-2xl font-semibold">
             {t.auth.householdSetupTitle}
@@ -176,7 +176,7 @@ export default async function RegisterPage({
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
       <section className="w-full max-w-sm rounded-md border border-line bg-surface p-6">
         <div className="flex justify-center">
-          <BrandLogo className="w-44 sm:w-52" priority variant="vertical" />
+          <BrandLogo className="w-44 sm:w-52" variant="horizontal" />
         </div>
         <h1 className="mt-4 text-2xl font-semibold">{t.auth.registerTitle}</h1>
         <AuthMessage message={errorMessage} />

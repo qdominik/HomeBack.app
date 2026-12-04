@@ -24,7 +24,7 @@ export const pl: Dictionary = {
     types: { item: "Rzecz", room: "Pomieszczenie", furniture: "Mebel", storage: "Schowek" },
   },
   app: {
-    name: "HomeBack.app",
+    name: "Hauso",
     tagline: "Wszystko o Twoim domu w jednym miejscu",
   },
   navigation: {

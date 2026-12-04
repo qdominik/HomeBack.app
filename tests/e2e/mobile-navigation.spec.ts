@@ -208,7 +208,7 @@ for (const width of [390, 768, 1280]) {
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     }
     await page.screenshot({ path: `test-results/authenticated-navigation-${width}.png`, fullPage: true });
-    const logo = header.getByRole("link", { name: "HomeBack.app" });
+    const logo = header.getByRole("link", { name: "Hauso" });
     const logoBox = await logo.boundingBox();
     const addBox = await header.getByRole("button", { name: "Dodaj przedmiot", exact: true }).boundingBox();
     expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(addBox!.x);
@@ -412,7 +412,10 @@ test("guest menu and search controls fit mobile, tablet and desktop", async ({ p
     await toggle.click();
     await expect(menu).not.toBeVisible();
     await toggle.click();
-    await page.getByRole("heading", { name: "Logowanie" }).click();
+    // The compact logo can place the heading underneath the floating menu.
+    // Use the main's left gutter to exercise an actual outside pointer click.
+    await expect(menu).toBeVisible();
+    await page.getByRole("main").click({ position: { x: 5, y: 5 } });
     await expect(menu).not.toBeVisible();
     const trigger = header.getByRole("button", { name: "Wyszukiwarka", exact: true });
     const dialog = page.getByRole("dialog", { name: "Wyszukiwarka" });
@@ -426,7 +429,7 @@ test("guest menu and search controls fit mobile, tablet and desktop", async ({ p
       await expect(dialog).not.toBeVisible();
       await expect(trigger).toBeFocused();
     }
-    await expect(header.getByRole("link", { name: "HomeBack.app" })).toHaveAttribute("href", "/dashboard");
+    await expect(header.getByRole("link", { name: "Hauso" })).toHaveAttribute("href", "/dashboard");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
