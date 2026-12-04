@@ -54,6 +54,7 @@
     border-right: 1px solid var(--line);
   }
   .rhythm-main { grid-column: 2; }
+  .rhythm-footer { grid-column: 2; }
 }
 
 @media (max-width: 599px) {

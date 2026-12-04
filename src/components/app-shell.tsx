@@ -11,6 +11,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGl
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { GlobalSearch } from "@/components/dashboard/item-search";
 import { BrandLogo } from "@/components/brand-logo";
+import { WeatherInformation } from "@/components/rhythm/appearance";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonClassName } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
@@ -152,5 +153,6 @@ export function AppShell({ children, ...account }: AppShellProps) {
     <AppHeader authenticated account={account} />
     <PersistentNavigation />
     <main id="app-content" tabIndex={-1} className="rhythm-main mx-auto w-full max-w-content px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</main>
+    <WeatherInformation />
   </div>;
 }

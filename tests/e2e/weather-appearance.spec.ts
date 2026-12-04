@@ -16,6 +16,7 @@ test("appearance preview saves to the account and restores in a new session", as
   const scene = page.locator('.rhythm-welcome .ambient-scene-host[data-weather="rain"]').last();
   await expect(scene).toBeVisible();
   await expect(page.getByText("Dane przykładowe", { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole("contentinfo", { name: "Informacja o danych pogodowych" })).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(scene.locator(".raindrop").first()).toHaveCSS("animation-name", "none");
   await page.emulateMedia({ reducedMotion: "no-preference" });

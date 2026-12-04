@@ -17,6 +17,11 @@ test.describe("Dashboard widget regression", () => {
     await showRoomsDashboardModule(page);
     await page.goto("/dashboard");
 
+    const rhythm = page.getByRole("region", { name: "Rytm domu", exact: true });
+    await expect(rhythm).toBeVisible();
+    await expect(rhythm).not.toContainText("Bez lokalizacji");
+    await expect(rhythm.getByRole("link", { name: /Bez lokalizacji/ })).toHaveCount(0);
+
     for (const title of Object.values(dashboardModuleTitles)) {
       const widget = dashboardModule(page, title);
       await expect(widget).toHaveAttribute("data-module-status", "available");
@@ -40,8 +45,14 @@ test.describe("Dashboard widget regression", () => {
 
     await page.goto("/dashboard");
     const categories = dashboardModule(page, dashboardModuleTitles.categories);
-    await expect(categories.getByRole("link", { name: /Bez lokalizacji/ })).toBeVisible();
+    const unlocatedItems = categories.getByRole("link", { name: /Bez lokalizacji/ });
+    await expect(unlocatedItems).toBeVisible();
+    await expect(unlocatedItems).toHaveAttribute("href", "/items?view=unlocated");
     await expect(categories.getByLabel("Liczba Rzeczy: 1", { exact: true }).first()).toBeVisible();
+    await unlocatedItems.click();
+    await expect(page).toHaveURL(/\/items\?view=unlocated$/);
+    await expect(itemCard(page, "QA Kabel USB")).toBeVisible();
+    await page.goto("/dashboard");
 
     const room = dashboardModule(page, dashboardModuleTitles.rooms)
       .getByRole("link")

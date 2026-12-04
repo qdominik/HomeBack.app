@@ -95,6 +95,3 @@ export function WeatherInformation(){
  const {data,now,sample}=useAppearance();
  return <WeatherDisclosure visible={hasLiveWeather(data.weather.snapshot,now,sample)} copy={copy}/>;
 }
-export function RhythmWelcome({count}:{count:{kind:'error'}|{kind:'success';data:number}}){
- const {phase}=useAppearance();return <section className="rhythm-welcome" aria-label={c.title}><AmbientScene/><div className="rhythm-caption"><p className="text-meta text-muted">{c.title} · {phaseLabels[phase]}</p><WeatherCaption showAttribution={false}/><p className="mt-3">{count.kind==='success'?<a className="underline" href="/items?view=unlocated">{c.unlocated}: {count.data}</a>:c.failed}</p></div></section>;
-}
