@@ -8,8 +8,8 @@ export function hasLiveWeather(snapshot:Snapshot|null,now:number,sample:boolean)
 type DisclosureCopy={disclosureTitle:string;disclosureSource:string;disclosure:string};
 export function WeatherDisclosure({visible,copy}:{visible:boolean;copy:DisclosureCopy}){
  if(!visible)return null;
- return <section aria-label={copy.disclosureTitle} className="rounded-card border border-line bg-surface px-4 py-4 text-sm leading-6 text-foreground sm:px-6">
-  <p><a className="text-primary underline" href="https://www.weatherapi.com/" target="_blank" rel="noreferrer">{copy.disclosureSource}</a></p>
+ return <footer aria-label={copy.disclosureTitle} className="rhythm-footer mx-auto w-full max-w-content border-t border-line px-4 py-6 text-sm leading-6 text-muted sm:px-6 lg:px-8">
+  <p><a className="inline-flex min-h-11 items-center rounded-sm text-accent-text underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" href="https://www.weatherapi.com/" target="_blank" rel="noreferrer">{copy.disclosureSource}</a></p>
   <p className="mt-2">{copy.disclosure}</p>
- </section>;
+ </footer>;
 }

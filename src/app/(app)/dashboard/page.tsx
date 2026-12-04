@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RhythmWelcome } from "@/components/rhythm/welcome";
-import { WeatherInformation } from "@/components/rhythm/appearance";
 import { DashboardModuleCard } from "@/components/dashboard-module-card";
 import {
   dashboardModuleRegistrations,
@@ -60,8 +59,7 @@ export default async function DashboardPage() {
         title={t.dashboard.title}
       />
 
-      <RhythmWelcome count={widgetData.unlocatedItemCount} />
-      <WeatherInformation />
+      <RhythmWelcome />
 
       {registrations.length > 0 ? (
         <section

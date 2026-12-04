@@ -25,12 +25,15 @@ test('weather card details omit the attribution row while settings keep it',()=>
   assert.ok(settings.includes(copy.source));assert.ok(settings.includes(copy.updated));
  }
 });
-test('visible disclosure presents linked source and full explanation in both languages',()=>{
+test('visible footer presents linked source and the full explanation once in both languages',()=>{
  for(const copy of [weatherCopyPl,weatherCopyEn]){
   const html=renderToStaticMarkup(createElement(WeatherDisclosure,{visible:true,copy}));
+  assert.match(html,/^<footer\b/);
+  assert.match(html,/<\/footer>$/);
   assert.match(html,/href="https:\/\/www\.weatherapi\.com\/"/);
   assert.ok(html.includes(copy.disclosureSource));
   assert.ok(html.includes(copy.disclosure));
+  assert.equal(html.split(copy.disclosure).length-1,1);
   assert.ok(html.includes(copy.disclosureTitle));
   assert.equal(renderToStaticMarkup(createElement(WeatherDisclosure,{visible:false,copy})), '');
  }
