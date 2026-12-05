@@ -79,9 +79,24 @@ Playwright pomijał plik. Migracja jest aplikowana w efemerycznym Supabase CI.
 
 ### Wynik CI
 
-Aktualny wynik dla commitu wskazanego w opisie PR (tabela „CI”) — App,
-Database (pgTAP), Database CLI 2.109.1 / 2.120.0, E2E (local) i Vercel Preview.
-Liczby PASS/FAIL/SKIP są raportowane w opisie PR i w raporcie końcowym.
+Wynik dla commitu `a64d8b3b8256d93d280efe20e2f63263f2b9a3fc` (run CI
+`47548799999`, workflow pull_request):
+
+| Check | Wynik | Szczegóły |
+|---|---|---|
+| App | PASS | logic tests, lint, build |
+| Database (pgTAP) | PASS | 24 pliki, 1149 testów; migracja `20261205181200_profile_dashboard_module_order.sql` zastosowana w efemerycznym Supabase |
+| Database CLI 2.109.1 | PASS | zgodność CLI |
+| Database CLI 2.120.0 | PASS | zgodność CLI |
+| E2E (local) | PASS | 113 passed, 0 failed, 3 skipped (cały suite) |
+| E2E — UI-05 | PASS | 10/10 testów z `dashboard-card-order.spec.ts`, pierwsza próba, bez retry |
+| Vercel Preview | PASS | deployment zakończony |
+
+Liczby E2E pochodzą z artefaktu `e2e-main-diagnostics` (`attempts.json`) dla
+tego commitu, nie tylko z końcowego podsumowania. Trzy pominięte testy to
+istniejące wcześniej skips poza UI-05: dwa testy autoryzacji M4D.8 wymagające
+zatwierdzonego fixture przeglądarki oraz jeden test `roles-invites-disabled`
+uruchamiany osobno z wyłączonym feature flagiem.
 
 ## Testy oczekujące / poza automatyzacją
 
