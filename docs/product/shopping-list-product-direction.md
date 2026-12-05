@@ -1,17 +1,17 @@
 # Hauso — kierunek produktowy listy zakupów
 
-Właściciel zatwierdził kierunek produktu 5 grudnia 2026 r. Lista zakupów pozostaje poza obecnym MVP. Każda decyzja wdrożeniowa wymaga testów z użytkownikami i osobnej zgody właściciela. W sprzecznych punktach obowiązuje kierunek z 5 grudnia. Historię wcześniejszych propozycji zawiera [rejestr decyzji](../decisions/decision-log.md).
+Właściciel zatwierdził kierunek listy zakupów 5 grudnia 2026 r. Moduł pozostaje poza obecnym MVP. Decyzję o udostępnieniu funkcji w produkcie właściciel podejmie po ocenie wyników testów z użytkownikami. Do zebrania wyników może posłużyć prototyp badawczy lub makieta.
 
-Podstawą jest retrospektywa MDF `hauso-shopping-list-product-direction-2026-12-05.md`. Materiał zawiera decyzję właściciela. Wyniki testów z użytkownikami pozostają do zebrania.
+Dokument zapisuje ustalenia właściciela z retrospektywy MDF `hauso-shopping-list-product-direction-2026-12-05.md` z 5 grudnia 2026 r. Podstawowe zasady, decyzje odłożone i zmiany wobec wcześniejszych propozycji są zapisane bezpośrednio poniżej. [Rejestr decyzji](../decisions/decision-log.md) zachowuje historię. W materiale źródłowym nie ma wyników testów z użytkownikami.
 
 ## Cel i cztery filary
 
 Lista zakupów służy wspólnej pamięci domu. Listonic jest punktem odniesienia dla funkcjonalności i prostoty. Hauso zachowuje własny interfejs i sposób wdrożenia.
 
-1. **Simply First:** niski próg wejścia i prosty, przyjazny interfejs.
-2. **Let's Go:** dobrowolne kategorie, przypisania sklepów i sensowne związki z istniejącymi funkcjami Hauso, w tym Rytmem domu — integracje dopiero po testach.
-3. **Efekt WOW:** pomoc w odpowiednim kontekście, np. przypomnienie o płynie do spryskiwaczy podczas wizyty w Castoramie. To hipoteza, nie zatwierdzona funkcja.
-4. **Przyjazne odłożenie w czasie:** pomoc bez presji; niezrealizowany zakup pozostaje na liście na później. Ignorowanie przypomnienia nie wymaga działania ani wyjaśnienia. Przypomnienia pozostają hipotezą.
+1. **Simply First** zakłada niski próg wejścia i prosty, przyjazny interfejs.
+2. **Let's Go** zakłada dobrowolne kategorie i przypisywanie sklepów. Integracje z istniejącymi funkcjami Hauso, w tym Rytmem domu, są odłożone do czasu potwierdzenia ich wartości w testach.
+3. **Efekt WOW** to hipoteza pomocy w odpowiednim kontekście, np. przypomnienia o płynie do spryskiwaczy podczas wizyty w Castoramie.
+4. **Przyjazne odłożenie w czasie** oznacza, że niezrealizowany zakup pozostaje na liście na później. Jeśli testy uzasadnią wprowadzenie przypomnień, użytkownik będzie mógł je zignorować bez działania i wyjaśnienia.
 
 ## Zasady podstawowego doświadczenia
 
@@ -28,6 +28,15 @@ Kreator pierwszego użycia pozostaje odłożony; jeśli testy wykażą potrzebę
 
 Integracje z istniejącymi funkcjami, w tym Rytmem domu, kategoriami i inwentarzem, są odłożone do czasu wykazania praktycznej wartości w testach. Nie budować nowej funkcji wyłącznie po to, aby ją zintegrować. Wcześniejsza propozycja integracji z zewnętrznymi aplikacjami list zakupów również nie jest decyzją o realizacji.
 
+## Zmiana kierunku po retrospektywie MDF
+
+| Temat | Wcześniejsza propozycja | Decyzja właściciela z 5 grudnia 2026 r. |
+| --- | --- | --- |
+| Co trafia na listę | Aktywna pomoc miała skupiać się na rzadziej kupowanych produktach cyklicznych. | Użytkownik sam decyduje, które produkty dodać. Wystarczy nazwa produktu. |
+| Pierwsze użycie | Rozważano kreator konfiguracji. | Można zacząć od razu. Kreator jest odłożony i może wrócić jako dobrowolna opcja po potwierdzeniu potrzeby w testach. |
+| Automatyzacja i przypomnienia | Rozważano zaawansowaną automatyzację i powiadomienia zależne od lokalizacji. | Automatyzacja i pomoc kontekstowa są hipotezami do sprawdzenia w testach. |
+| Integracje | Rozważano połączenia z innymi funkcjami Hauso. | Integracje z istniejącymi funkcjami wrócą do oceny po potwierdzeniu praktycznej wartości w testach. |
+
 ## Wcześniejsze ustalenia w repozytorium
 
 | Wcześniejszy zapis | Jak go stosować po 5 grudnia |
@@ -36,12 +45,6 @@ Integracje z istniejącymi funkcjami, w tym Rytmem domu, kategoriami i inwentarz
 | „Lista zakupów z podziałem na sklepy” w dokumentach [fazy 2 dashboardu](../decisions/phase-2-design-system-dashboard-foundation.md#dodawanie-przyszłych-modułów) i [fazy 3 dashboardu](../decisions/phase-3-dashboard-personalization.md#przygotowanie-pod-przyszłe-moduły) | To przykład przyszłego modułu. Użytkownik może dodać produkt bez przypisywania go do sklepu. Wpis `shopping-list` o statusie `soon` dokumentuje [faza 4b dashboardu](../decisions/phase-4b-dashboard-module-runtime-registry.md#nowe-wpisy-w-rejestrze). |
 | Integracja z aplikacjami list zakupów w fazie 5 [specyfikacji](homebase-product-spec.md#10-integracje) | To wcześniejsza propozycja. Ewentualna realizacja wymaga osobnej oceny użyteczności i decyzji. |
 
-## Filtr decyzji i dalsze kroki
+## Dalsze decyzje
 
-Przed decyzją o dowolnej nowej funkcji Hauso odpowiedzieć:
-
-1. Jaki wysiłek oszczędza użytkownikowi w kontekście wspólnej pamięci domu?
-2. Jaki nowy wysiłek, ryzyko lub złożoność wprowadza?
-3. Jakie wyniki testów użytkowników potwierdzają, że korzyści przewyższają koszty?
-
-Nie zastępować dowodów intuicją, listą funkcji, rekomendacją AI ani analizą SWOT. Przy braku wyników zapisać hipotezę do sprawdzenia. Testy, także wyniki podważające hipotezę, stanowią podstawę kolejnej decyzji właściciela. Rozwiązania techniczne, zakres wydania i progi akceptacji pozostają nierozstrzygnięte. Backlog znajduje się w [specyfikacji](homebase-product-spec.md#backlog-produktowy--lista-zakupów-2026-12-05).
+Do oceny nowych funkcji stosuj [filtr decyzji produktowych](homebase-product-spec.md#filtr-decyzji-produktowych). Wyniki testów, w tym wyniki podważające hipotezę, stanowią podstawę kolejnej decyzji właściciela. Rozwiązania techniczne, zakres wydania i progi akceptacji pozostają nierozstrzygnięte. Hipotezy zbiera [backlog listy zakupów](homebase-product-spec.md#backlog-produktowy--lista-zakupów-2026-12-05).
