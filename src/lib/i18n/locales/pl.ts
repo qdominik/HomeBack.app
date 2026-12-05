@@ -822,11 +822,20 @@ fields: {
       export: "Eksport",
       dashboardPersonalization: "Personalizacja Dashboardu",
       dashboardPersonalizationDescription:
-        "Wybierz, które moduły mają być widoczne na Twoim Dashboardzie. Sterujesz widocznością modułów, nie ich aktywacją.",
+        "Ustal widoczność i kolejność kart na Twoim Dashboardzie. Sterujesz widokiem, nie aktywacją funkcji.",
       dashboardPersonalizationScopeHint:
-        "Zaznaczone moduły pojawią się na Dashboardzie, odznaczone zostaną ukryte. Moduły oznaczone jako „Wkrótce” pozostają nieaktywne funkcjonalnie, nawet gdy są widoczne.",
+        "Zaznaczone moduły pojawią się na Dashboardzie, odznaczone zostaną ukryte. Kolejność na liście to kolejność kart. Ukrycie karty nie kasuje jej pozycji. Moduły „Wkrótce” pozostają nieaktywne funkcjonalnie, nawet gdy są widoczne.",
       dashboardPersonalizationSave: "Zapisz widok",
       dashboardPersonalizationSaving: "Zapisywanie...",
+      dashboardPersonalizationOrderHint:
+        "Przeciągnij uchwyt albo użyj przycisków i klawiszy strzałek, aby zmienić kolejność.",
+      dashboardPersonalizationDragHandle: "Przeciągnij, aby zmienić kolejność: {title}",
+      dashboardPersonalizationMoveUp: "Przenieś w górę: {title}",
+      dashboardPersonalizationMoveDown: "Przenieś w dół: {title}",
+      dashboardPersonalizationResetOrder: "Przywróć domyślną kolejność",
+      dashboardPersonalizationReorderAnnouncement:
+        "{title}: pozycja {position} z {total}",
+      dashboardPersonalizationListLabel: "Kolejność i widoczność kart Dashboardu",
       testData: "Dane testowe",
       testDataTabs: {
         qaSmoke: "QA smoke",

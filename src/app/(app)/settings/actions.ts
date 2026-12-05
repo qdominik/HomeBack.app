@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { routes } from "@/lib/routes";
 import {
+  isDefaultDashboardModuleOrder,
   parseDashboardModuleKeysInput,
 } from "@/lib/dashboard/dashboard-preferences";
 import {
@@ -46,8 +47,11 @@ export async function saveDashboardPreferences(formData: FormData) {
   const parsedModules = parseDashboardModuleKeysInput(
     formData.getAll("modules"),
   );
+  const parsedOrder = parseDashboardModuleKeysInput(
+    formData.getAll("module_order"),
+  );
 
-  if (!parsedModules.ok) {
+  if (!parsedModules.ok || !parsedOrder.ok) {
     redirectWithDashboardError("dashboard_invalid_payload");
   }
 
@@ -69,12 +73,20 @@ export async function saveDashboardPreferences(formData: FormData) {
     redirectWithDashboardError("dashboard_save_failed");
   }
 
+  // Empty/default order is stored as [] so reads fall back to the registry.
+  // Custom order keeps the submitted known-key sequence (unknowns already dropped).
+  const moduleOrder = isDefaultDashboardModuleOrder(parsedOrder.moduleKeys)
+    ? []
+    : parsedOrder.moduleKeys;
+
   // RLS on profile_dashboard_preferences restricts writes to profil_id = auth.uid().
+  // Atomic upsert: either both visibility and order are written, or neither changes.
   const { error } = await supabase
     .from("profile_dashboard_preferences")
     .upsert({
       profil_id: userId,
       visible_modules: parsedModules.moduleKeys,
+      module_order: moduleOrder,
       updated_at: new Date().toISOString(),
     });
 

@@ -823,11 +823,20 @@ fields: {
       export: "Export",
       dashboardPersonalization: "Dashboard personalization",
       dashboardPersonalizationDescription:
-        "Choose which modules are visible on your Dashboard. You control module visibility, not their activation.",
+        "Set the visibility and order of cards on your Dashboard. You control the view, not feature activation.",
       dashboardPersonalizationScopeHint:
-        "Selected modules appear on the Dashboard; deselected ones stay hidden. Modules marked as \u201cSoon\u201d remain functionally inactive, even when visible.",
+        "Selected modules appear on the Dashboard; deselected ones stay hidden. List order is card order. Hiding a card keeps its position. Modules marked as \u201cSoon\u201d remain functionally inactive, even when visible.",
       dashboardPersonalizationSave: "Save view",
       dashboardPersonalizationSaving: "Saving...",
+      dashboardPersonalizationOrderHint:
+        "Drag the handle or use the buttons and arrow keys to change the order.",
+      dashboardPersonalizationDragHandle: "Drag to reorder: {title}",
+      dashboardPersonalizationMoveUp: "Move up: {title}",
+      dashboardPersonalizationMoveDown: "Move down: {title}",
+      dashboardPersonalizationResetOrder: "Restore default order",
+      dashboardPersonalizationReorderAnnouncement:
+        "{title}: position {position} of {total}",
+      dashboardPersonalizationListLabel: "Dashboard card order and visibility",
       testData: "Test data",
       testDataTabs: {
         qaSmoke: "QA smoke",

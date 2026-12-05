@@ -61,5 +61,6 @@ implementowana.
 - funkcji Planu lekcji i Listy zakupów (ani OCR/AI/zdjęć);
 - tabel domenowych i migracji;
 - zmian modelu preferencji, auth/RLS/server actions;
-- per-user kolejności modułów i drag-and-drop;
+- ~~per-user kolejności modułów i drag-and-drop~~ → UI-05
+  (`docs/decisions/ui-05-dashboard-card-order.md`);
 - redesignu pozostałych ekranów aplikacji.

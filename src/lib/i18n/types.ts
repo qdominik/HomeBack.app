@@ -754,6 +754,13 @@ storm:string;
       dashboardPersonalizationScopeHint: string;
       dashboardPersonalizationSave: string;
       dashboardPersonalizationSaving: string;
+      dashboardPersonalizationOrderHint: string;
+      dashboardPersonalizationDragHandle: string;
+      dashboardPersonalizationMoveUp: string;
+      dashboardPersonalizationMoveDown: string;
+      dashboardPersonalizationResetOrder: string;
+      dashboardPersonalizationReorderAnnouncement: string;
+      dashboardPersonalizationListLabel: string;
       testData: string;
       testDataTabs: {
         qaSmoke: string;

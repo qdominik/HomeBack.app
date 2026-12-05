@@ -23,19 +23,21 @@ export default async function DashboardPage() {
     : t.app.tagline;
 
   let storedVisibleModules: string[] | null = null;
+  let storedModuleOrder: string[] | null = null;
 
   if (userId && profile) {
     const { data: preferences } = await supabase
       .from("profile_dashboard_preferences")
-      .select("visible_modules")
+      .select("visible_modules, module_order")
       .eq("profil_id", userId)
       .maybeSingle();
 
     storedVisibleModules = preferences?.visible_modules ?? null;
+    storedModuleOrder = preferences?.module_order ?? null;
   }
 
   const visibleModules = filterDashboardModulesForRole(
-    resolveVisibleDashboardModules(storedVisibleModules),
+    resolveVisibleDashboardModules(storedVisibleModules, storedModuleOrder),
     profile?.rola ?? null,
   );
 

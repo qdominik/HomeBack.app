@@ -8,9 +8,10 @@ import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
 import { ModulePage } from "@/components/module-page";
 import { Alert } from "@/components/ui/alert";
 import {
+  resolveDashboardModuleOrder,
+  resolveOrderedDashboardModules,
   resolveVisibleDashboardModules,
 } from "@/lib/dashboard/dashboard-preferences";
-import { dashboardModuleDefinitions } from "@/lib/dashboard/module-registry";
 import { getAppContext } from "@/lib/app-context";
 import { t } from "@/lib/i18n";
 import { isQaTestDataEnvironment } from "@/lib/settings/qa-test-data";
@@ -80,29 +81,35 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     const { profile, supabase, userId } = await getAppContext();
 
     let storedVisibleModules: string[] | null = null;
+    let storedModuleOrder: string[] | null = null;
 
     if (userId && profile) {
       const { data: preferences } = await supabase
         .from("profile_dashboard_preferences")
-        .select("visible_modules")
+        .select("visible_modules, module_order")
         .eq("profil_id", userId)
         .maybeSingle();
 
       storedVisibleModules = preferences?.visible_modules ?? null;
+      storedModuleOrder = preferences?.module_order ?? null;
     }
+
+    const orderedModules = resolveOrderedDashboardModules(storedModuleOrder);
 
     dashboardPersonalizationContent = (
       <DashboardPersonalizationContent
-        modules={dashboardModuleDefinitions.map((definition) => ({
+        initialModuleOrder={resolveDashboardModuleOrder(storedModuleOrder)}
+        initiallyVisibleKeys={resolveVisibleDashboardModules(
+          storedVisibleModules,
+          storedModuleOrder,
+        ).map((module) => module.key)}
+        modules={orderedModules.map((definition) => ({
           key: definition.key,
           title: t.dashboardModules[definition.titleKey].title,
           description:
             t.dashboardModules[definition.descriptionKey].description,
           soon: definition.status === "soon",
         }))}
-        initiallyVisibleKeys={resolveVisibleDashboardModules(
-          storedVisibleModules,
-        ).map((module) => module.key)}
       />
     );
   }

@@ -5,8 +5,17 @@ export type DashboardModuleKeysInput =
   | { ok: true; moduleKeys: string[] }
   | { ok: false };
 
+export type DashboardPreferencesInput = {
+  visibleModules: string[] | null | undefined;
+  moduleOrder?: string[] | null | undefined;
+};
+
 const knownModuleKeys = new Set<string>(
   dashboardModuleDefinitions.map((module) => module.key),
+);
+
+const registryModuleOrder = dashboardModuleDefinitions.map(
+  (module) => module.key,
 );
 
 export function isKnownDashboardModuleKey(moduleKey: string): boolean {
@@ -17,6 +26,7 @@ export function isKnownDashboardModuleKey(moduleKey: string): boolean {
  * Validates a raw list of module keys coming from an untrusted client.
  * Non-array payloads and non-string entries are rejected outright.
  * Unknown module ids and duplicates are dropped instead of being saved.
+ * Insertion order of first-seen known keys is preserved.
  */
 export function parseDashboardModuleKeysInput(
   value: unknown,
@@ -52,25 +62,83 @@ export function filterKnownDashboardModuleKeys(value: unknown[]): string[] {
 }
 
 /**
- * Single source of truth for which Dashboard modules are rendered.
- * Without stored preferences the registry defaultVisible wins.
- * Stored preferences take over control: only selected, still-known
+ * Resolves the personal module order for a profile.
+ * - null/undefined/empty → registry order
+ * - known keys keep their stored relative order
+ * - unknown/removed keys are dropped without error
+ * - newly added registry modules append at the end in registry order
+ */
+export function resolveDashboardModuleOrder(
+  storedModuleOrder: string[] | null | undefined,
+): string[] {
+  if (!storedModuleOrder || storedModuleOrder.length === 0) {
+    return [...registryModuleOrder];
+  }
+
+  const orderedKnown = filterKnownDashboardModuleKeys(storedModuleOrder);
+  const orderedSet = new Set(orderedKnown);
+  const newcomers = registryModuleOrder.filter((key) => !orderedSet.has(key));
+
+  return [...orderedKnown, ...newcomers];
+}
+
+export function getDefaultDashboardModuleOrder(): string[] {
+  return [...registryModuleOrder];
+}
+
+export function resolveOrderedDashboardModules(
+  storedModuleOrder: string[] | null | undefined,
+): DashboardModuleDefinition[] {
+  const order = resolveDashboardModuleOrder(storedModuleOrder);
+  const byKey = new Map<string, DashboardModuleDefinition>(
+    dashboardModuleDefinitions.map((module) => [module.key, module]),
+  );
+
+  return order.flatMap((key) => {
+    const definition = byKey.get(key);
+    return definition ? [definition] : [];
+  });
+}
+
+/**
+ * Single source of truth for which Dashboard modules are rendered and in what order.
+ * Without stored visibility preferences the registry defaultVisible wins.
+ * Stored visibility preferences take over control: only selected, still-known
  * modules are shown; removed module ids are ignored without errors.
+ * Order comes from module_order when present; otherwise registry order.
  */
 export function resolveVisibleDashboardModules(
   storedVisibleModules: string[] | null | undefined,
+  storedModuleOrder?: string[] | null | undefined,
 ): DashboardModuleDefinition[] {
+  const orderedModules = resolveOrderedDashboardModules(storedModuleOrder);
+
   if (!storedVisibleModules) {
-    return dashboardModuleDefinitions.filter(
-      (module) => module.defaultVisible,
-    );
+    return orderedModules.filter((module) => module.defaultVisible);
   }
 
   const allowedKeys = new Set(
     filterKnownDashboardModuleKeys(storedVisibleModules),
   );
 
-  return dashboardModuleDefinitions.filter((module) =>
-    allowedKeys.has(module.key),
-  );
+  return orderedModules.filter((module) => allowedKeys.has(module.key));
+}
+
+/**
+ * True when the stored order matches the registry default (or is empty/absent).
+ * Used to decide whether the "restore default order" control should be enabled.
+ */
+export function isDefaultDashboardModuleOrder(
+  storedModuleOrder: string[] | null | undefined,
+): boolean {
+  if (!storedModuleOrder || storedModuleOrder.length === 0) {
+    return true;
+  }
+
+  const resolved = resolveDashboardModuleOrder(storedModuleOrder);
+  if (resolved.length !== registryModuleOrder.length) {
+    return false;
+  }
+
+  return resolved.every((key, index) => key === registryModuleOrder[index]);
 }

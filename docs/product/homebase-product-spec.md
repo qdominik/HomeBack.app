@@ -312,7 +312,10 @@ Główny ekran po zalogowaniu z szybkim dostępem do najważniejszych informacji
 - szybkie linki do pomieszczeń,
 - liczba przedmiotów na kategorię,
 - ostatnia aktywność domowników,
-- przycisk `+ Dodaj przedmiot`.
+- przycisk `+ Dodaj przedmiot`,
+- personalizacja widoczności i kolejności kart Dashboardu per użytkownik
+  (Ustawienia → Personalizacja Dashboardu; drag, przyciski, klawiatura;
+  szczegóły: `docs/decisions/ui-05-dashboard-card-order.md`).
 
 ---
 
