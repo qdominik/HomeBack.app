@@ -82,9 +82,29 @@ rejestru.
 npm run test:logic
 npm run lint
 npm run build
-# E2E (gdy środowisko auth/E2E gotowe):
 npx playwright test tests/e2e/dashboard-card-order.spec.ts
 ```
+
+### Wynik CI (PR #179, commit `638b953`)
+
+| Check | Wynik |
+|---|---|
+| App (lint, logic, build) | PASS |
+| Database (pgTAP) | PASS |
+| Database CLI 2.109.1 / 2.120.0 | PASS |
+| E2E (local) | PASS — 106 passed, 3 skipped, 0 failed |
+| Vercel Preview | PASS |
+
+Nowy spec jest wpisany do `testMatch` w `playwright.config.ts`; bez tego
+Playwright pomijał plik. Migracja `0027` jest aplikowana w efemerycznym
+Supabase CI (potwierdzone w logu joba).
+
+Pokryte scenariusze E2E:
+
+- zmiana kolejności przyciskiem i trwałość po przeładowaniu,
+- reset do domyślnej kolejności,
+- klawiatura (strzałki) z przeniesieniem fokusu,
+- ukrycie karty i powrót na zapamiętaną pozycję.
 
 Oczekiwane unit:
 
@@ -102,3 +122,8 @@ Dołączyć do opisu PR (desktop + mobile):
 1. Dashboard przed zmianą kolejności,
 2. Ustawienia / personalizacja w trakcie zmiany (uchwyt / przyciski),
 3. Dashboard po zapisanej nowej kolejności.
+
+Zrzuty wymagają zalogowanego konta na Preview (lub lokalnego Supabase
+uruchomionego przez właściciela) po zastosowaniu migracji `0027` — agent nie
+ma danych logowania ani nie może samodzielnie uruchamiać Dockera/Supabase.
+Dlatego zrzuty wykonuje właściciel podczas ręcznego odbioru.
