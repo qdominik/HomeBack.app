@@ -2,6 +2,18 @@
 
 Read `docs/product/homebase-product-spec.md` before product or data changes.
 
+## Product direction — 2026-12-05
+
+Hauso's purpose is shared household memory (wspólna pamięć domu). Apply Simply First and base feature expansion on user testing. Before any decision about a new feature, answer these questions.
+
+1. What effort does the feature save users in maintaining shared household memory?
+2. What additional effort, risk or complexity does it introduce?
+3. What user-test results show that the benefits outweigh the costs?
+
+When evidence is missing, record the proposal as a hypothesis to test.
+
+For shopping-list principles, four pillars and deferred hypotheses, read [shopping-list-product-direction.md](docs/product/shopping-list-product-direction.md). This direction does not expand the current MVP or authorize implementation.
+
 Binding project constraints:
 
 - MVP modules only: Inventory, Structure, Users & Roles, Dashboard, Knowledge Base, Categories, Settings.
