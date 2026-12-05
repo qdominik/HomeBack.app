@@ -39,6 +39,18 @@
 
 Aplikacja ma być wspólną bazą wiedzy o domu: rzeczach, dokumentach, lokalizacjach, zapasach, procedurach i informacjach praktycznych.
 
+### Kierunek produktu — decyzja właściciela 2026-12-05
+
+Celem Hauso jest **wspólna pamięć domu**. Zasada projektowania to **Simply First**, a podstawą rozszerzania funkcji są testy z użytkownikami. Przed każdą decyzją o nowej funkcji trzeba odpowiedzieć na trzy pytania.
+
+1. Jakiego wysiłku oszczędzamy użytkownikowi w kontekście wspólnej pamięci domu?
+2. Jaki nowy wysiłek, ryzyko lub poziom złożoności wprowadzamy?
+3. Jakie wyniki testów z użytkownikami potwierdzają, że korzyści przewyższają koszty?
+
+Przy braku wyników zapisujemy hipotezę do sprawdzenia.
+
+W przyjętym kierunku użytkownik może od razu tworzyć listę zakupów. Wystarczy nazwa produktu, a kategorię i sklep może dodać według potrzeb. Moduł pozostaje poza obecnym MVP. Cztery filary i hipotezy do sprawdzenia opisuje [kierunek produktowy listy zakupów](shopping-list-product-direction.md).
+
 ### Problem, który rozwiązuje
 
 - Nie wiadomo, gdzie znajdują się rzeczy w domu.
@@ -923,7 +935,7 @@ Timeline:
 
 - terminy ważności i alerty,
 - zapasy minimalne,
-- lista zakupów,
+- lista zakupów — historyczny kierunek poza MVP; zakres i termin wymagają osobnej decyzji po testach, zob. [kierunek produktu](shopping-list-product-direction.md),
 - rzeczy sezonowe,
 - pożyczone przedmioty,
 - przypomnienia,
@@ -992,7 +1004,7 @@ Timeline:
 #### Faza 5
 
 - API publiczne dla developerów,
-- integracja z aplikacjami list zakupów.
+- integracja z aplikacjami list zakupów — historyczna propozycja, do oceny po testach; brak decyzji o realizacji.
 
 #### Faza 6
 
@@ -1152,6 +1164,18 @@ Realnie pierwsze 6–12 miesięcy to okres testowania, kosztów i niskich przych
 - [ ] Bug fixes.
 - [ ] Uzupełnienia MVP.
 - [ ] Publikacja v0.2 jako public beta.
+
+### Backlog produktowy — lista zakupów (2026-12-05)
+
+Wszystkie pozycje są **odłożone lub do przetestowania**, bez zatwierdzenia implementacji ani rozszerzenia MVP. Brak wyników testów użytkowników w materiale decyzyjnym.
+
+- **Odłożone:** kreator pierwszego użycia — zbadać potrzebę; ewentualny kreator ma być dobrowolny i nie może blokować rozpoczęcia listy.
+- **Do przetestowania:** sugestie z historii, autouzupełnianie, głos, zdjęcie, dodawanie zbiorcze i sugestie zakupów cyklicznych; ocenić łączny wysiłek, korekty i błędy.
+- **Do przetestowania:** AI i kontekstowe przypomnienia, w tym lokalizacja — przydatność, trafność, koszt przerwania i prywatność; lokalizacja dobrowolna, rozróżniać pozycję z listy od domniemanej potrzeby.
+- **Odłożone:** integracje z istniejącymi funkcjami Hauso, w tym Rytmem domu, kategoriami gospodarstwa i inwentarzem — tylko po potwierdzeniu praktycznej wartości w testach; nie tworzyć nowych funkcji wyłącznie dla integracji. Zewnętrzne integracje list zakupów także wymagają oceny i decyzji.
+- **Do decyzji właściciela po testach:** zakres wydania, rozwiązania techniczne i progi akceptacji. Wyniki sprzeczne z hipotezami również dokumentować.
+
+Szczegóły: [kierunek listy zakupów](shopping-list-product-direction.md); historia: [rejestr decyzji](../decisions/decision-log.md).
 
 ### Backlog techniczny
 
@@ -1652,5 +1676,6 @@ HomeBack to aplikacja, która:
 
 | Wersja | Data | Zmiany |
 |---|---|---|
+| 0.2 | 2026-12-05 | Zapisano kierunek Hauso i listy zakupów po retrospektywie MDF oraz dodano backlog hipotez produktowych. |
 | 0.2 | 2026-07-08 | Dodano guardrails dla AI, krótki prompt vibecodingowy i rekomendowaną strukturę plików |
 | 0.1 | 2026-07-08 | Dokument koncepcji produktu przygotowany do vibecodingu |
