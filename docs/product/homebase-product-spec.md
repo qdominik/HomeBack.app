@@ -1,6 +1,7 @@
 # HomeBack.app — dokument koncepcji produktu dla vibecodingu
 
-**Wersja:** v0.2  
+**Wersja:** v0.3
+
 **Status:** dokument roboczy do implementacji MVP + zasady pracy AI  
 **Typ produktu:** responsywna aplikacja webowa; PWA/offline pozostaje celem osobnej decyzji implementacyjnej
 **Backend:** Supabase + PostgreSQL  
@@ -33,23 +34,29 @@
 
 ## 1. Streszczenie wykonawcze
 
-### Czym jest HomeBack?
+### Czym jest Hauso?
 
-**HomeBack.app** to responsywna aplikacja webowa do zarządzania informacją i zasobami domowymi dla całej rodziny. Pełny status PWA/offline nie jest deklarowany w aktualnej implementacji bez manifestu i service workera.
+**Hauso** to responsywna aplikacja webowa do zarządzania informacją i zasobami domowymi dla całej rodziny. Pełny status PWA/offline nie jest deklarowany w aktualnej implementacji bez manifestu i service workera.
 
 Aplikacja ma być wspólną bazą wiedzy o domu: rzeczach, dokumentach, lokalizacjach, zapasach, procedurach i informacjach praktycznych.
 
 ### Kierunek produktu — decyzja właściciela 2026-12-05
 
-Celem Hauso jest **wspólna pamięć domu**. Zasada projektowania to **Simply First**, a podstawą rozszerzania funkcji są testy z użytkownikami. Przed każdą decyzją o nowej funkcji trzeba odpowiedzieć na trzy pytania.
+Celem Hauso jest **wspólna pamięć domu**. Zasada projektowania to **Simply First**, a podstawą dodawania i rozszerzania funkcji są testy z użytkownikami.
+
+W przyszłym module listy zakupów użytkownik będzie mógł od razu utworzyć listę. Wystarczy nazwa produktu, a kategorię i sklep będzie można dodać według potrzeb. Moduł pozostaje poza obecnym MVP. Cztery filary i hipotezy do sprawdzenia opisuje [kierunek produktowy listy zakupów](shopping-list-product-direction.md).
+
+#### Filtr decyzji produktowych
+
+Przed decyzją o dodaniu lub rozszerzeniu funkcji trzeba odpowiedzieć na trzy pytania.
 
 1. Jakiego wysiłku oszczędzamy użytkownikowi w kontekście wspólnej pamięci domu?
 2. Jaki nowy wysiłek, ryzyko lub poziom złożoności wprowadzamy?
 3. Jakie wyniki testów z użytkownikami potwierdzają, że korzyści przewyższają koszty?
 
-Przy braku wyników zapisujemy hipotezę do sprawdzenia.
+Przy braku wyników zapisujemy hipotezę do sprawdzenia. Oceny z analiz, intuicja i sugestie AI mogą pomóc sformułować hipotezę. Dowody do decyzji o wdrożeniu pochodzą z testów z użytkownikami.
 
-W przyjętym kierunku użytkownik może od razu tworzyć listę zakupów. Wystarczy nazwa produktu, a kategorię i sklep może dodać według potrzeb. Moduł pozostaje poza obecnym MVP. Cztery filary i hipotezy do sprawdzenia opisuje [kierunek produktowy listy zakupów](shopping-list-product-direction.md).
+Prototyp badawczy lub makieta mogą posłużyć do zebrania dowodów przed decyzją o wdrożeniu. Zakres badania ustala się osobno od zakresu wdrożenia do produktu. Poprawki błędów, zabezpieczeń i RLS podlegają dotychczasowym zasadom projektu.
 
 ### Problem, który rozwiązuje
 
@@ -1307,6 +1314,7 @@ nadawca i branding są spójne z zaproszeniem, link wraca do właściwego
 
 | Termin | Definicja |
 |---|---|
+| Hauso / HomeBack.app | Hauso to nazwa produktu. HomeBack.app to dotychczasowa nazwa projektu i nazwa repozytorium. |
 | Gospodarstwo domowe | Główny pojemnik danych: dom, mieszkanie, garaż lub biuro |
 | Pomieszczenie | Poziom 1 lokalizacji: salon, kuchnia, garaż |
 | Mebel | Poziom 2 lokalizacji: komoda, regał, szafka; większy element wyposażenia, w którym przechowujesz Rzeczy |
@@ -1676,6 +1684,6 @@ HomeBack to aplikacja, która:
 
 | Wersja | Data | Zmiany |
 |---|---|---|
-| 0.2 | 2026-12-05 | Zapisano kierunek Hauso i listy zakupów po retrospektywie MDF oraz dodano backlog hipotez produktowych. |
+| 0.3 | 2026-12-05 | Zapisano kierunek Hauso i listy zakupów po retrospektywie MDF oraz dodano backlog hipotez produktowych. |
 | 0.2 | 2026-07-08 | Dodano guardrails dla AI, krótki prompt vibecodingowy i rekomendowaną strukturę plików |
 | 0.1 | 2026-07-08 | Dokument koncepcji produktu przygotowany do vibecodingu |
