@@ -19,6 +19,7 @@ export default defineConfig({
     "item-filter-navigation.spec.ts",
     "item-filter-lifecycle.spec.ts",
     "dashboard-widgets-regression.spec.ts",
+    "dashboard-card-order.spec.ts",
     "icon-catalog-locales.spec.ts",
     "m4d8-location-lifecycle.spec.ts",
     "roles-invites.spec.ts",

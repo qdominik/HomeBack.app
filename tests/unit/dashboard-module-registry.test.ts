@@ -97,7 +97,7 @@ test("remaining modules keep their placeholder status and defaults", () => {
   }
 });
 
-test("preferences pipeline accepts every registry key and keeps registry order", () => {
+test("preferences pipeline accepts every registry key and keeps registry order by default", () => {
   const parsed = parseDashboardModuleKeysInput([...DASHBOARD_MODULE_KEYS]);
 
   assert.equal(parsed.ok, true);
@@ -110,6 +110,19 @@ test("preferences pipeline accepts every registry key and keeps registry order",
   assert.deepEqual(
     visible.map((module) => module.key),
     [...DASHBOARD_MODULE_KEYS],
+  );
+});
+
+test("preferences pipeline applies a custom module order when provided", () => {
+  const reverse = [...DASHBOARD_MODULE_KEYS].reverse();
+  const visible = resolveVisibleDashboardModules(
+    [...DASHBOARD_MODULE_KEYS],
+    reverse,
+  );
+
+  assert.deepEqual(
+    visible.map((module) => module.key),
+    reverse,
   );
 });
 

@@ -6,9 +6,11 @@ import {
   dashboardModuleRegistrations,
 } from "@/components/dashboard/module-runtime";
 import { PageHeader } from "@/components/ui/page-header";
+import { Alert } from "@/components/ui/alert";
 import { buttonClassName } from "@/components/ui/button";
 import { getAppContext } from "@/lib/app-context";
 import { resolveVisibleDashboardModules } from "@/lib/dashboard/dashboard-preferences";
+import { readDashboardPreferences } from "@/lib/dashboard/dashboard-preferences-read";
 import { filterDashboardModulesForRole } from "@/lib/dashboard/module-access";
 import { t } from "@/lib/i18n";
 import { routes } from "@/lib/routes";
@@ -23,19 +25,28 @@ export default async function DashboardPage() {
     : t.app.tagline;
 
   let storedVisibleModules: string[] | null = null;
+  let storedModuleOrder: string[] | null = null;
+  let preferencesReadFailed = false;
 
   if (userId && profile) {
-    const { data: preferences } = await supabase
-      .from("profile_dashboard_preferences")
-      .select("visible_modules")
-      .eq("profil_id", userId)
-      .maybeSingle();
+    const preferences = await readDashboardPreferences((columns) =>
+      supabase
+        .from("profile_dashboard_preferences")
+        .select(columns)
+        .eq("profil_id", userId)
+        .maybeSingle(),
+    );
 
-    storedVisibleModules = preferences?.visible_modules ?? null;
+    if (preferences.ok) {
+      storedVisibleModules = preferences.visibleModules;
+      storedModuleOrder = preferences.moduleOrder;
+    } else {
+      preferencesReadFailed = true;
+    }
   }
 
   const visibleModules = filterDashboardModulesForRole(
-    resolveVisibleDashboardModules(storedVisibleModules),
+    resolveVisibleDashboardModules(storedVisibleModules, storedModuleOrder),
     profile?.rola ?? null,
   );
 
@@ -59,6 +70,10 @@ export default async function DashboardPage() {
         description={greeting}
         title={t.dashboard.title}
       />
+
+      {preferencesReadFailed ? (
+        <Alert variant="danger">{t.dashboard.preferencesReadError}</Alert>
+      ) : null}
 
       <RhythmWelcome count={widgetData.unlocatedItemCount} />
       <WeatherInformation />

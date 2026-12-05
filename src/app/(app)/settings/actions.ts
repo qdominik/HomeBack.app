@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { routes } from "@/lib/routes";
 import {
   parseDashboardModuleKeysInput,
+  resolveDashboardModuleOrderUpdate,
 } from "@/lib/dashboard/dashboard-preferences";
 import {
   QA_TEST_DATASET_TYPE,
@@ -46,8 +47,12 @@ export async function saveDashboardPreferences(formData: FormData) {
   const parsedModules = parseDashboardModuleKeysInput(
     formData.getAll("modules"),
   );
+  const orderUpdate = resolveDashboardModuleOrderUpdate({
+    orderFieldPresent: formData.has("module_order"),
+    orderValues: formData.getAll("module_order"),
+  });
 
-  if (!parsedModules.ok) {
+  if (!parsedModules.ok || orderUpdate.kind === "invalid") {
     redirectWithDashboardError("dashboard_invalid_payload");
   }
 
@@ -70,13 +75,27 @@ export async function saveDashboardPreferences(formData: FormData) {
   }
 
   // RLS on profile_dashboard_preferences restricts writes to profil_id = auth.uid().
+  // One atomic upsert writes visibility and order together. When an older form
+  // omits module_order the key is left out of the payload, so the previously
+  // stored order is preserved instead of being reset.
+  const payload: {
+    profil_id: string;
+    visible_modules: string[];
+    updated_at: string;
+    module_order?: string[];
+  } = {
+    profil_id: userId,
+    visible_modules: parsedModules.moduleKeys,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (orderUpdate.kind === "set") {
+    payload.module_order = orderUpdate.moduleOrder;
+  }
+
   const { error } = await supabase
     .from("profile_dashboard_preferences")
-    .upsert({
-      profil_id: userId,
-      visible_modules: parsedModules.moduleKeys,
-      updated_at: new Date().toISOString(),
-    });
+    .upsert(payload);
 
   if (error) {
     redirectWithDashboardError("dashboard_save_failed");

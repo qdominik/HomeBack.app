@@ -8,9 +8,11 @@ import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
 import { ModulePage } from "@/components/module-page";
 import { Alert } from "@/components/ui/alert";
 import {
+  resolveDashboardModuleOrder,
+  resolveOrderedDashboardModules,
   resolveVisibleDashboardModules,
 } from "@/lib/dashboard/dashboard-preferences";
-import { dashboardModuleDefinitions } from "@/lib/dashboard/module-registry";
+import { readDashboardPreferences } from "@/lib/dashboard/dashboard-preferences-read";
 import { getAppContext } from "@/lib/app-context";
 import { t } from "@/lib/i18n";
 import { isQaTestDataEnvironment } from "@/lib/settings/qa-test-data";
@@ -75,36 +77,51 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   );
 
   let dashboardPersonalizationContent: ReactNode = null;
+  let dashboardPreferencesReadFailed = false;
 
   if (currentTab === "dashboard-personalization") {
     const { profile, supabase, userId } = await getAppContext();
 
     let storedVisibleModules: string[] | null = null;
+    let storedModuleOrder: string[] | null = null;
 
     if (userId && profile) {
-      const { data: preferences } = await supabase
-        .from("profile_dashboard_preferences")
-        .select("visible_modules")
-        .eq("profil_id", userId)
-        .maybeSingle();
+      const preferences = await readDashboardPreferences((columns) =>
+        supabase
+          .from("profile_dashboard_preferences")
+          .select(columns)
+          .eq("profil_id", userId)
+          .maybeSingle(),
+      );
 
-      storedVisibleModules = preferences?.visible_modules ?? null;
+      if (preferences.ok) {
+        storedVisibleModules = preferences.visibleModules;
+        storedModuleOrder = preferences.moduleOrder;
+      } else {
+        dashboardPreferencesReadFailed = true;
+      }
     }
 
-    dashboardPersonalizationContent = (
-      <DashboardPersonalizationContent
-        modules={dashboardModuleDefinitions.map((definition) => ({
-          key: definition.key,
-          title: t.dashboardModules[definition.titleKey].title,
-          description:
-            t.dashboardModules[definition.descriptionKey].description,
-          soon: definition.status === "soon",
-        }))}
-        initiallyVisibleKeys={resolveVisibleDashboardModules(
-          storedVisibleModules,
-        ).map((module) => module.key)}
-      />
-    );
+    if (!dashboardPreferencesReadFailed) {
+      const orderedModules = resolveOrderedDashboardModules(storedModuleOrder);
+
+      dashboardPersonalizationContent = (
+        <DashboardPersonalizationContent
+          initialModuleOrder={resolveDashboardModuleOrder(storedModuleOrder)}
+          initiallyVisibleKeys={resolveVisibleDashboardModules(
+            storedVisibleModules,
+            storedModuleOrder,
+          ).map((module) => module.key)}
+          modules={orderedModules.map((definition) => ({
+            key: definition.key,
+            title: t.dashboardModules[definition.titleKey].title,
+            description:
+              t.dashboardModules[definition.descriptionKey].description,
+            soon: definition.status === "soon",
+          }))}
+        />
+      );
+    }
   }
 
   const errorMessage = params.error
@@ -178,7 +195,13 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             <p className="max-w-prose text-sm leading-6 text-muted">
               {t.modules.settings.dashboardPersonalizationDescription}
             </p>
-            {dashboardPersonalizationContent}
+            {dashboardPreferencesReadFailed ? (
+              <Alert variant="danger">
+                {t.modules.settings.errors.dashboardLoadFailed}
+              </Alert>
+            ) : (
+              dashboardPersonalizationContent
+            )}
           </div>
         ) : currentTab === "test-data" ? (
           isDevEnv ? (

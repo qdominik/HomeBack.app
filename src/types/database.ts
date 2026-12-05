@@ -471,18 +471,21 @@ export type Database = {
         Row: {
           profil_id: string;
           visible_modules: string[];
+          module_order: string[];
           created_at: string;
           updated_at: string;
         };
         Insert: {
           profil_id: string;
           visible_modules?: string[];
+          module_order?: string[];
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           profil_id?: string;
           visible_modules?: string[];
+          module_order?: string[];
           created_at?: string;
           updated_at?: string;
         };

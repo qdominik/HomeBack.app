@@ -34,7 +34,9 @@ Punkt wejścia `resolveVisibleDashboardModules`
 - `null/undefined` → rejestr filtrowany po `defaultVisible` (stan sprzed fazy 3);
 - istniejąca lista → tylko wskazane moduły nadal obecne w rejestrze;
 - identyfikatory usuniętych modułów ignorowane bez błędu;
-- kolejność zawsze wynika z rejestru, nie z zapisanej listy.
+- kolejność domyślnie wynika z rejestru; od UI-05 opcjonalna kolumna
+  `module_order` może nadpisać kolejność (patrz
+  `docs/decisions/ui-05-dashboard-card-order.md`).
 
 Gdy użytkownik raz zapisze preferencje, przejmuje pełną kontrolę: nowy moduł
 dodany później do rejestru **nie** pojawi się automatycznie — użytkownik musi
@@ -52,7 +54,7 @@ go włączyć w Ustawieniach. To zamierzone i przewidywalne.
 
 ## Czego nie wdrażamy teraz
 
-- Drag-and-drop oraz zmiana kolejności modułów.
+- ~~Drag-and-drop oraz zmiana kolejności modułów.~~ → zrealizowane w UI-05.
 - Per-modułowa konfiguracja treści, limity, sekcje niestandardowe.
 - Preferencje per gospodarstwo albo udostępnianie ustawień między członkami.
 - Optimistic UI (świadomie: zwykły formularz + komunikat statusu).
