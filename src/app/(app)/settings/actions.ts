@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { routes } from "@/lib/routes";
 import {
-  isDefaultDashboardModuleOrder,
   parseDashboardModuleKeysInput,
+  resolveDashboardModuleOrderUpdate,
 } from "@/lib/dashboard/dashboard-preferences";
 import {
   QA_TEST_DATASET_TYPE,
@@ -47,11 +47,12 @@ export async function saveDashboardPreferences(formData: FormData) {
   const parsedModules = parseDashboardModuleKeysInput(
     formData.getAll("modules"),
   );
-  const parsedOrder = parseDashboardModuleKeysInput(
-    formData.getAll("module_order"),
-  );
+  const orderUpdate = resolveDashboardModuleOrderUpdate({
+    orderFieldPresent: formData.has("module_order"),
+    orderValues: formData.getAll("module_order"),
+  });
 
-  if (!parsedModules.ok || !parsedOrder.ok) {
+  if (!parsedModules.ok || orderUpdate.kind === "invalid") {
     redirectWithDashboardError("dashboard_invalid_payload");
   }
 
@@ -73,22 +74,28 @@ export async function saveDashboardPreferences(formData: FormData) {
     redirectWithDashboardError("dashboard_save_failed");
   }
 
-  // Empty/default order is stored as [] so reads fall back to the registry.
-  // Custom order keeps the submitted known-key sequence (unknowns already dropped).
-  const moduleOrder = isDefaultDashboardModuleOrder(parsedOrder.moduleKeys)
-    ? []
-    : parsedOrder.moduleKeys;
-
   // RLS on profile_dashboard_preferences restricts writes to profil_id = auth.uid().
-  // Atomic upsert: either both visibility and order are written, or neither changes.
+  // One atomic upsert writes visibility and order together. When an older form
+  // omits module_order the key is left out of the payload, so the previously
+  // stored order is preserved instead of being reset.
+  const payload: {
+    profil_id: string;
+    visible_modules: string[];
+    updated_at: string;
+    module_order?: string[];
+  } = {
+    profil_id: userId,
+    visible_modules: parsedModules.moduleKeys,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (orderUpdate.kind === "set") {
+    payload.module_order = orderUpdate.moduleOrder;
+  }
+
   const { error } = await supabase
     .from("profile_dashboard_preferences")
-    .upsert({
-      profil_id: userId,
-      visible_modules: parsedModules.moduleKeys,
-      module_order: moduleOrder,
-      updated_at: new Date().toISOString(),
-    });
+    .upsert(payload);
 
   if (error) {
     redirectWithDashboardError("dashboard_save_failed");

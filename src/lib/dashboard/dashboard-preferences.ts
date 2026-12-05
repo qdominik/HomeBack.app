@@ -10,6 +10,18 @@ export type DashboardPreferencesInput = {
   moduleOrder?: string[] | null | undefined;
 };
 
+/**
+ * How a submitted personalization form should change the stored order.
+ * - preserve: the form did not submit any module_order field (older client);
+ *   keep the previously stored order instead of resetting it.
+ * - set: store the submitted order; an empty array means registry default.
+ * - invalid: the submitted order payload cannot be trusted.
+ */
+export type DashboardModuleOrderUpdate =
+  | { kind: "preserve" }
+  | { kind: "set"; moduleOrder: string[] }
+  | { kind: "invalid" };
+
 const knownModuleKeys = new Set<string>(
   dashboardModuleDefinitions.map((module) => module.key),
 );
@@ -141,4 +153,34 @@ export function isDefaultDashboardModuleOrder(
   }
 
   return resolved.every((key, index) => key === registryModuleOrder[index]);
+}
+
+/**
+ * Decides what a save request does with module_order.
+ *
+ * The previous UI did not submit module_order at all. Treating that absence as
+ * "reset to default" would silently overwrite an order saved by a newer client,
+ * so a missing field always preserves the stored value. An explicitly submitted
+ * default order is stored as an empty array.
+ */
+export function resolveDashboardModuleOrderUpdate(input: {
+  orderFieldPresent: boolean;
+  orderValues: unknown[];
+}): DashboardModuleOrderUpdate {
+  if (!input.orderFieldPresent) {
+    return { kind: "preserve" };
+  }
+
+  const parsed = parseDashboardModuleKeysInput(input.orderValues);
+
+  if (!parsed.ok) {
+    return { kind: "invalid" };
+  }
+
+  return {
+    kind: "set",
+    moduleOrder: isDefaultDashboardModuleOrder(parsed.moduleKeys)
+      ? []
+      : parsed.moduleKeys,
+  };
 }

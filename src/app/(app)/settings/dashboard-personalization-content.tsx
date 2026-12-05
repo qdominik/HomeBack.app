@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -82,6 +83,10 @@ const moduleToggleClassName =
   "before:rounded-full before:bg-foreground before:shadow before:transition-transform before:content-[''] " +
   "checked:border-primary-graphic checked:bg-primary checked:before:translate-x-4 checked:before:bg-on-primary";
 
+// A few pixels of pointer travel must not reorder anything. The drag only
+// becomes active once the primary pointer passes this threshold.
+const DRAG_START_THRESHOLD_PX = 6;
+
 export function DashboardPersonalizationContent({
   modules,
   initiallyVisibleKeys,
@@ -93,11 +98,15 @@ export function DashboardPersonalizationContent({
   );
   const defaultOrder = useMemo(() => getDefaultDashboardModuleOrder(), []);
   const listId = useId();
+  const orderHintId = useId();
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const dragStateRef = useRef<{
     key: string;
     pointerId: number;
     originY: number;
+    active: boolean;
+    target: HTMLButtonElement;
+    snapshot: string[];
   } | null>(null);
 
   const [orderedKeys, setOrderedKeys] = useState(() => {
@@ -113,6 +122,13 @@ export function DashboardPersonalizationContent({
   );
   const [draggingKey, setDraggingKey] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  // Mirrors the rendered order for pointer handlers registered on window, so
+  // they always read the order produced by the previous move.
+  const orderedKeysRef = useRef(orderedKeys);
+
+  useEffect(() => {
+    orderedKeysRef.current = orderedKeys;
+  }, [orderedKeys]);
 
   const announceMove = useCallback(
     (key: string, nextOrder: string[]) => {
@@ -179,54 +195,177 @@ export function DashboardPersonalizationContent({
     return target;
   }, []);
 
+  const releasePointerCapture = useCallback(
+    (target: HTMLButtonElement, pointerId: number) => {
+      if (!target.hasPointerCapture(pointerId)) {
+        return;
+      }
+
+      try {
+        target.releasePointerCapture(pointerId);
+      } catch {
+        // Capture may already be gone (lostpointercapture, cancelled pointer).
+      }
+    },
+    [],
+  );
+
+  const cancelDrag = useCallback(
+    (pointerId?: number) => {
+      const drag = dragStateRef.current;
+      if (!drag || (pointerId !== undefined && drag.pointerId !== pointerId)) {
+        return;
+      }
+
+      dragStateRef.current = null;
+      setOrderedKeys(drag.snapshot);
+      setDraggingKey(null);
+      setAnnouncement(
+        t.modules.settings.dashboardPersonalizationCancelAnnouncement,
+      );
+      releasePointerCapture(drag.target, drag.pointerId);
+    },
+    [releasePointerCapture],
+  );
+
+  /**
+   * Chromium implicitly releases pointer capture whenever React reorders the
+   * list, because the row node is moved in the DOM. That is not a cancelled
+   * gesture: the pointer is still pressed and window listeners still receive
+   * the moves. Capture loss with no pressed button, however, means the gesture
+   * ended outside our pointerup handler, so the pre-drag order is restored.
+   */
+  const handleLostPointerCapture = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>) => {
+      const drag = dragStateRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) {
+        return;
+      }
+
+      if (!event.buttons) {
+        cancelDrag(event.pointerId);
+        return;
+      }
+
+      try {
+        drag.target.setPointerCapture(event.pointerId);
+      } catch {
+        // Window-level listeners keep the gesture alive without capture.
+      }
+    },
+    [cancelDrag],
+  );
+
+  useEffect(() => {
+    if (!draggingKey) {
+      return;
+    }
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      event.preventDefault();
+      cancelDrag();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [cancelDrag, draggingKey]);
+
   const handlePointerDown = (
     event: ReactPointerEvent<HTMLButtonElement>,
     key: string,
   ) => {
-    if (event.button !== 0) {
+    if (!event.isPrimary || event.button !== 0) {
       return;
     }
 
     event.preventDefault();
     const target = event.currentTarget;
-    target.setPointerCapture(event.pointerId);
+
+    try {
+      target.setPointerCapture(event.pointerId);
+    } catch {
+      // Synthetic/test pointers are not always capturable; pointer events on
+      // the handle still drive the gesture.
+    }
+
     dragStateRef.current = {
       key,
       pointerId: event.pointerId,
       originY: event.clientY,
+      active: false,
+      target,
+      snapshot: [...orderedKeys],
     };
-    setDraggingKey(key);
   };
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragStateRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) {
-      return;
-    }
+  const processPointerMove = useCallback(
+    (event: { clientY: number; isPrimary: boolean; pointerId: number }) => {
+      const drag = dragStateRef.current;
+      if (!drag || drag.pointerId !== event.pointerId || !event.isPrimary) {
+        return;
+      }
 
-    const fromIndex = orderedKeys.indexOf(drag.key);
-    if (fromIndex < 0) {
-      return;
-    }
+      if (!drag.active) {
+        if (Math.abs(event.clientY - drag.originY) < DRAG_START_THRESHOLD_PX) {
+          return;
+        }
 
-    const toIndex = findDropIndex(event.clientY, fromIndex);
-    if (toIndex !== fromIndex) {
-      reorderTo(fromIndex, toIndex);
-    }
-  };
+        drag.active = true;
+        setDraggingKey(drag.key);
+      }
 
-  const endDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragStateRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) {
-      return;
-    }
+      const fromIndex = orderedKeysRef.current.indexOf(drag.key);
+      if (fromIndex < 0) {
+        return;
+      }
 
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragStateRef.current = null;
-    setDraggingKey(null);
-  };
+      const toIndex = findDropIndex(event.clientY, fromIndex);
+      if (toIndex !== fromIndex) {
+        reorderTo(fromIndex, toIndex);
+      }
+    },
+    [findDropIndex, reorderTo],
+  );
+
+  const endDrag = useCallback(
+    (pointerId: number) => {
+      const drag = dragStateRef.current;
+      if (!drag || drag.pointerId !== pointerId) {
+        return;
+      }
+
+      // Clear the ref before releasing capture: release triggers
+      // lostpointercapture, which must not be treated as a cancelled gesture.
+      dragStateRef.current = null;
+      setDraggingKey(null);
+      releasePointerCapture(drag.target, pointerId);
+    },
+    [releasePointerCapture],
+  );
+
+  // Pointer capture is not guaranteed (synthetic pointers, browser gestures),
+  // so window listeners keep the gesture alive until the primary pointer ends.
+  // They are registered once and only act while a drag ref exists.
+  useEffect(() => {
+    const handlePointerMove = (event: PointerEvent) => processPointerMove(event);
+    const handlePointerUp = (event: PointerEvent) => endDrag(event.pointerId);
+    const handlePointerCancel = (event: PointerEvent) =>
+      cancelDrag(event.pointerId);
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerCancel);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+    };
+  }, [cancelDrag, endDrag, processPointerMove]);
 
   const handleItemKeyDown = (
     event: KeyboardEvent<HTMLLIElement>,
@@ -254,7 +393,7 @@ export function DashboardPersonalizationContent({
         <input key={`order-${key}`} name="module_order" type="hidden" value={key} />
       ))}
 
-      <p className="text-sm leading-6 text-muted">
+      <p className="text-sm leading-6 text-muted" id={orderHintId}>
         {t.modules.settings.dashboardPersonalizationOrderHint}
       </p>
 
@@ -274,7 +413,9 @@ export function DashboardPersonalizationContent({
 
           return (
             <li
-              aria-grabbed={isDragging || undefined}
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              aria-posinset={index + 1}
+              aria-setsize={orderedKeys.length}
               className={`transition-colors hover:bg-surface-muted/50 motion-reduce:transition-none ${
                 isDragging ? "bg-surface-muted/80 shadow-card" : ""
               }`}
@@ -289,6 +430,7 @@ export function DashboardPersonalizationContent({
               <div className="flex items-start gap-2 px-3 py-3 sm:items-center sm:gap-3 sm:px-5 sm:py-3.5">
                 <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 sm:flex-row sm:pt-0">
                   <button
+                    aria-describedby={orderHintId}
                     aria-label={formatCopy(
                       t.modules.settings.dashboardPersonalizationDragHandle,
                       { title: entry.title },
@@ -297,10 +439,8 @@ export function DashboardPersonalizationContent({
                       size: "icon",
                       variant: "ghost",
                     })} ${uiTokens.focusRing} cursor-grab touch-none active:cursor-grabbing`}
-                    onPointerCancel={endDrag}
+                    onLostPointerCapture={handleLostPointerCapture}
                     onPointerDown={(event) => handlePointerDown(event, key)}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={endDrag}
                     type="button"
                   >
                     <DotsSixVerticalIcon aria-hidden="true" size={18} />

@@ -169,3 +169,53 @@ export async function registerAndCreateHousehold(page: Page, prefix = "m3-e2e") 
   await createHousehold(page, credentials);
   return credentials;
 }
+
+export async function signIn(page: Page, credentials: E2ECredentials) {
+  await page.goto("/login");
+  await page.locator('input[name="email"]').fill(credentials.email);
+  await page.locator('input[name="password"]').fill(credentials.password);
+  await page.getByRole("button", { name: /Zaloguj/ }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+export async function signOut(page: Page) {
+  const response = await page.request.post("/auth/signout", {
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(303);
+  await page.goto("/login");
+}
+
+export async function inviteHouseholdMember(page: Page, email: string) {
+  await page.goto("/family");
+  await page.getByLabel("Adres e-mail").fill(email);
+  await page.getByRole("button", { name: "Wyślij zaproszenie" }).click();
+  await expect(
+    page.getByText(
+      `Zaproszenie zostało przekazane do wysyłki na adres ${email}.`,
+      { exact: true },
+    ),
+  ).toBeVisible();
+
+  const { link } = await latestInvitationMessage(email);
+  return link;
+}
+
+export async function acceptHouseholdInvitation(
+  page: Page,
+  invitationLink: string,
+  credentials: E2ECredentials,
+) {
+  await page.goto(invitationLink);
+  await expect(
+    page.getByRole("heading", { name: "Wymagane logowanie" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Zaloguj się" }).click();
+  await page.locator('input[name="password"]').fill(credentials.password);
+  await page.getByRole("button", { name: /Zaloguj/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Gotowe do przyjęcia" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Przyjmij zaproszenie" }).click();
+  await expect(page).toHaveURL(/\/family\?invitation=accepted$/);
+}

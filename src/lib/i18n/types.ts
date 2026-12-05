@@ -138,6 +138,7 @@ storm:string;
     rhythmEvening: string;
     rhythmNight: string;
     widgetReadError: string;
+    preferencesReadError: string;
     allHidden: string;
     allHiddenHint: string;
     itemSearch: {
@@ -760,6 +761,7 @@ storm:string;
       dashboardPersonalizationMoveDown: string;
       dashboardPersonalizationResetOrder: string;
       dashboardPersonalizationReorderAnnouncement: string;
+      dashboardPersonalizationCancelAnnouncement: string;
       dashboardPersonalizationListLabel: string;
       testData: string;
       testDataTabs: {
@@ -791,6 +793,7 @@ storm:string;
         invalidDataset: string;
         dashboardInvalidPayload: string;
         dashboardSaveFailed: string;
+        dashboardLoadFailed: string;
       };
     };
   };

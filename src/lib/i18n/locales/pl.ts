@@ -110,6 +110,8 @@ export const pl: Dictionary = {
     rhythmEvening: "Wieczór",
     rhythmNight: "Noc",
     widgetReadError: "Nie udało się odczytać danych modułu.",
+    preferencesReadError:
+      "Nie udało się odczytać personalizacji Dashboardu. Wyświetlana jest domyślna kolejność.",
     allHidden: "Wszystkie moduły Dashboardu są ukryte.",
     allHiddenHint:
       "Możesz przywrócić moduły w Ustawieniach, w sekcji Personalizacja Dashboardu.",
@@ -835,6 +837,8 @@ fields: {
       dashboardPersonalizationResetOrder: "Przywróć domyślną kolejność",
       dashboardPersonalizationReorderAnnouncement:
         "{title}: pozycja {position} z {total}",
+      dashboardPersonalizationCancelAnnouncement:
+        "Przeciąganie anulowane. Przywrócono poprzednią kolejność.",
       dashboardPersonalizationListLabel: "Kolejność i widoczność kart Dashboardu",
       testData: "Dane testowe",
       testDataTabs: {
@@ -867,6 +871,8 @@ fields: {
         dashboardInvalidPayload:
           "Odebrano nieprawidłowe dane modułów. Odśwież stronę i spróbuj ponownie.",
         dashboardSaveFailed: "Nie udało się zapisać preferencji Dashboardu.",
+        dashboardLoadFailed:
+          "Nie udało się odczytać preferencji Dashboardu. Odśwież stronę i spróbuj ponownie.",
       },
     },
   },

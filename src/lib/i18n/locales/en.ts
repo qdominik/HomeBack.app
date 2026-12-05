@@ -110,6 +110,8 @@ export const en: Dictionary = {
     rhythmEvening: "Evening",
     rhythmNight: "Night",
     widgetReadError: "The module data could not be loaded.",
+    preferencesReadError:
+      "Dashboard personalization could not be loaded. The default order is shown.",
     allHidden: "All Dashboard modules are hidden.",
     allHiddenHint:
       "You can restore modules in Settings, in the Dashboard personalization section.",
@@ -836,6 +838,8 @@ fields: {
       dashboardPersonalizationResetOrder: "Restore default order",
       dashboardPersonalizationReorderAnnouncement:
         "{title}: position {position} of {total}",
+      dashboardPersonalizationCancelAnnouncement:
+        "Drag cancelled. The previous order was restored.",
       dashboardPersonalizationListLabel: "Dashboard card order and visibility",
       testData: "Test data",
       testDataTabs: {
@@ -868,6 +872,8 @@ fields: {
         dashboardInvalidPayload:
           "Invalid module data received. Refresh the page and try again.",
         dashboardSaveFailed: "Failed to save Dashboard preferences.",
+        dashboardLoadFailed:
+          "Dashboard preferences could not be loaded. Refresh the page and try again.",
       },
     },
   },
