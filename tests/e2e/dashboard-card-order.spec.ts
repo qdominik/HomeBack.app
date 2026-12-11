@@ -35,12 +35,18 @@ async function personalizationOrder(page: Page): Promise<string[]> {
     );
 }
 
+function dashboardCards(page: Page) {
+  // During streaming the loading placeholders also carry data-dashboard-module.
+  // Only fully rendered cards have a module status and can be ordered by the user.
+  return page.locator("[data-dashboard-module][data-module-status]:visible");
+}
+
 async function dashboardOrder(page: Page): Promise<string[]> {
-  return page
-    .locator("[data-dashboard-module]")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("data-dashboard-module") ?? ""),
-    );
+  const cards = dashboardCards(page);
+  await expect(cards.first()).toBeVisible();
+  return cards.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("data-dashboard-module") ?? ""),
+  );
 }
 
 async function openPersonalization(page: Page) {
@@ -175,7 +181,7 @@ test.describe("Dashboard card order personalization", () => {
 
     // Dashboard reflects the personalized order for visible cards.
     await page.goto("/dashboard");
-    await expect(page.locator("[data-dashboard-module]").first()).toHaveAttribute(
+    await expect(dashboardCards(page).first()).toHaveAttribute(
       "data-dashboard-module",
       "expiring-items",
     );
