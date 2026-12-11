@@ -1,3 +1,7 @@
+/* An empty fallback is only a target while dragging, never a second empty list. */
+.shopping-list:not(:has([data-held])) .shopping-empty-drop {
+  display: none;
+}
 [data-shopping-gesture] {
   -webkit-touch-callout: none;
   user-select: none;

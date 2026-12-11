@@ -3,17 +3,45 @@
 import { revalidatePath } from "next/cache";
 import { getAppContext } from "@/lib/app-context";
 import { isAdultProfileRole } from "@/lib/auth/profile-role";
+import { dictionaries } from "@/lib/i18n";
 import { routes } from "@/lib/routes";
 import { validChange, type ShoppingChange } from "@/lib/shopping/list";
 
-export async function saveShoppingChange(change: ShoppingChange): Promise<"ok" | "changed" | "duplicate" | "failed"> {
+type SaveResult = "ok" | "changed" | "duplicate" | "failed" | "reserved" | { storeId: string };
+
+export async function saveShoppingChange(change: ShoppingChange): Promise<SaveResult> {
   if (!validChange(change)) return "failed";
   const { household, profile, supabase } = await getAppContext();
   if (!household || profile?.status !== "aktywny"
     || !(profile.rola === "admin" || isAdultProfileRole(profile.rola))) return "failed";
 
-  let result: "ok" | "changed" = "ok";
+  if (change.kind === "store" || change.kind === "nameList" || change.kind === "renameStore") {
+    const name = change.name.trim().toLowerCase();
+    if (Object.values(dictionaries).some(d => d.shopping.unassigned.toLowerCase() === name)) return "reserved";
+  }
+
+  let result: SaveResult = "ok";
   switch (change.kind) {
+    case "nameList": {
+      const { data, error } = await supabase.rpc("name_shopping_list", {
+        item_ids: change.ids, list_name: change.name.trim(), existing_id: change.existingId,
+      });
+      if (error?.code === "23505") {
+        revalidatePath(routes.shoppingList);
+        return "duplicate";
+      }
+      if (error?.code === "P0002") result = "changed";
+      else if (error || !data) return "failed";
+      else result = { storeId: data };
+      break;
+    }
+    case "renameStore": {
+      const { data, error } = await supabase.from("shopping_store").update({ name: change.name.trim() })
+        .eq("household_id", household.id).eq("id", change.id).eq("name", change.previous).select("id").maybeSingle();
+      if (error) return error.code === "23505" ? "duplicate" : "failed";
+      if (!data) result = "changed";
+      break;
+    }
     case "store":
     case "add": {
       const row = { id: change.id, household_id: household.id, name: change.name.trim() };

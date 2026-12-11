@@ -156,7 +156,7 @@ export type Database = {
       shopping_store: {
         Row: ShoppingStore & { household_id: string; created_at: string };
         Insert: { id?: string; household_id: string; name: string };
-        Update: never;
+        Update: { name: string };
         Relationships: [];
       };
       shopping_item: {
@@ -621,6 +621,10 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      name_shopping_list: {
+        Args: { item_ids: string[]; list_name: string; existing_id: string | null };
+        Returns: string;
+      };
       read_shopping_list: { Args: Record<never, never>; Returns: ShoppingList };
       move_shopping_items: { Args: { item_ids: string[]; destination: string | null }; Returns: number };
       weather_cache_claim: {Args: {p_key:string}; Returns:Json};

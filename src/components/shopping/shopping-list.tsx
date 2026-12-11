@@ -1,5 +1,6 @@
 "use client";
 
+import { PencilSimpleLineIcon } from "@phosphor-icons/react/dist/ssr/PencilSimpleLine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { saveShoppingChange } from "@/app/(app)/shopping-list/actions";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { t } from "@/lib/i18n";
 import type { ShoppingChange, ShoppingItem, ShoppingList } from "@/lib/shopping/list";
+import { ShoppingGroupName, type ShoppingGroup } from "./shopping-group-name";
 import { ShoppingNameForm } from "./shopping-name-form";
 import { useShoppingDrag } from "./use-shopping-drag";
 import "./shopping.css";
@@ -21,11 +23,14 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const focusGroup = useRef<string | null>(null);
   const exclusiveWrite = useRef(false);
   const purchases = useRef(new Set<string>());
   const [lockedItems, setLockedItems] = useState<ReadonlySet<string>>(new Set());
   const [pending, startTransition] = useTransition();
   const [panel, setPanel] = useState<Panel | null>(null);
+  // Snapshot the items at the start of editing, so newer entries stay unassigned.
+  const [editing, setEditing] = useState<ShoppingGroup | null>(null);
   const [scope, setScope] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
@@ -55,6 +60,13 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
     if (!panel && dialog.current?.open) dialog.current.close();
   }, [panel]);
 
+  useEffect(() => {
+    if (pending || editing || focusGroup.current === null) return;
+    const target = root.current?.querySelector<HTMLButtonElement>(`[data-shopping-name="${focusGroup.current}"]`);
+    focusGroup.current = null;
+    target?.focus();
+  }, [editing, pending]);
+
   const items = list.items.filter(item => !scope || item.store_id === scope);
   const active = items.filter(item => !item.purchased);
   const purchased = items.filter(item => item.purchased);
@@ -62,9 +74,11 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
   // A product bought by another member must leave this selection, even if it is restored later.
   if (ids.length !== selection.length) setSelection(ids);
   const stores = [{ id: "", name: copy.unassigned }, ...list.stores];
-  const groups = stores.filter(store => scope ? store.id === scope : store.id || active.length)
+  const groups = stores.filter(store => !scope || store.id === scope)
     .map(store => ({ ...store, items: active.filter(item => (item.store_id ?? "") === store.id) }))
-    .filter(group => scope || group.items.length || !purchased.some(item => (item.store_id ?? "") === group.id));
+    .filter(group => scope || group.items.length || (group.id && !purchased.some(item => item.store_id === group.id)));
+  if (editing && !groups.some(group => group.id === editing.id)) setEditing(null);
+  if (selecting && !active.length) setSelecting(false);
   const folded = (id: string) => fold[id] ?? foldNew;
   const allFolded = groups.length > 0 && groups.every(group => folded(group.id));
 
@@ -77,6 +91,7 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
   function finishSelection() { setSelection([]); setSelecting(false); }
   function changeScope(next: string | null) {
     setScope(next);
+    setEditing(null);
     finishSelection();
     setShowPurchased(false);
   }
@@ -90,7 +105,7 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
     }
     setSelection([...selected]);
   }
-  function save(change: ShoppingChange, success: string, done?: () => void) {
+  function save(change: ShoppingChange, success: string, done?: (storeId?: string) => void) {
     if (exclusiveWrite.current) return;
     if (change.kind === "purchase") {
       if (purchases.current.has(change.id)) return;
@@ -104,10 +119,13 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
     startTransition(async () => {
       try {
         const result = await saveShoppingChange(change);
-        if (result === "failed" || result === "duplicate") { setError(copy[result]); return; }
+        if (result === "failed" || result === "duplicate" || result === "reserved") {
+          setError(copy[result]);
+          return;
+        }
         setNotice(result === "changed" ? copy.changed : success);
         setUndoId(result === "ok" && change.kind === "purchase" && change.purchased ? change.id : null);
-        done?.();
+        done?.(typeof result === "object" ? result.storeId : undefined);
       } catch {
         setError(copy.failed);
       } finally {
@@ -119,6 +137,11 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
         }
       }
     });
+  }
+  function closeNameEditor(id: string) {
+    focusGroup.current = id;
+    setError("");
+    setEditing(null);
   }
   function move(itemIds: string[], storeId: string | null) {
     save({ kind: "move", ids: itemIds, storeId }, copy.moved, () => {
@@ -132,7 +155,7 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
   const panelTitle = panel?.kind === "store" ? copy.addStore : panel?.kind === "move" ? copy.choose
     : panel && "item" in panel ? panel.item.name : "";
   return (
-    <div ref={root} className="max-w-2xl space-y-4">
+    <div ref={root} className="shopping-list max-w-2xl space-y-4">
       {scope && <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">{storeName}</h2>
         <Button variant="ghost" onClick={() => changeScope(null)}>{copy.allStores}</Button>
@@ -142,11 +165,11 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
       <div className="flex flex-wrap items-center gap-2">
         {!scope && <Button variant="secondary" onClick={() => openPanel({ kind: "store" })}>{copy.addStore}</Button>}
         {active.length > 0 && <>
-          <Button variant="secondary" aria-pressed={selecting} onClick={() => selecting ? finishSelection() : setSelecting(true)}>
+          <Button variant="secondary" aria-pressed={selecting} onClick={() => { setEditing(null); setSelecting(!selecting); setSelection([]); }}>
             {selecting ? copy.cancel : copy.select}
           </Button>
           <Button variant="secondary" disabled={pending || (selecting && !ids.length)}
-            onClick={() => ids.length ? openPanel({ kind: "move", ids }) : setSelecting(true)}>
+            onClick={() => { setEditing(null); if (ids.length) openPanel({ kind: "move", ids }); else setSelecting(true); }}>
             {copy.organize}
           </Button>
         </>}
@@ -169,19 +192,36 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
       {groups.map(group => (
         <section key={group.id} data-shopping-drop={group.id} aria-label={group.name}
           className="rounded-control border border-line bg-surface">
-          <div className="flex items-center gap-1 px-2">
-            {selecting && group.items.length > 0 && <input type="checkbox" className="size-5"
-              aria-label={copy.selectGroup + " · " + group.name}
-              checked={group.items.every(item => ids.includes(item.id))}
-              onChange={() => toggleIds(group.items.map(item => item.id))} />}
-            <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-left font-semibold"
-              onClick={() => setGroupFold(group.id)} aria-expanded={!folded(group.id)}>
-              <span aria-hidden="true">{folded(group.id) ? "▸" : "▾"}</span>
-              <span className="break-all">{group.name}</span> <span className="text-sm text-muted">{group.items.length}</span>
-            </button>
-            {group.id && !scope && <Button variant="ghost" size="icon" aria-label={copy.enterStore + " · " + group.name}
-              onClick={() => changeScope(group.id)}>↗</Button>}
-          </div>
+          {editing?.id === group.id ? (
+            <ShoppingGroupName group={editing} stores={list.stores} pending={pending}
+              cancel={() => closeNameEditor(group.id)}
+              submit={change => save(change, change.kind === "nameList" && change.existingId ? copy.moved : copy.updated,
+                storeId => {
+                  if (storeId) setFold(previous => ({ ...previous, [storeId]: false }));
+                  closeNameEditor(storeId ?? group.id);
+                })} />
+          ) : (
+            <div className="flex items-center gap-1 px-2">
+              {selecting && group.items.length > 0 && <input type="checkbox" className="size-5"
+                aria-label={copy.selectGroup + " · " + group.name}
+                checked={group.items.every(item => ids.includes(item.id))}
+                onChange={() => toggleIds(group.items.map(item => item.id))} />}
+              <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-left font-semibold"
+                onClick={() => setGroupFold(group.id)} aria-expanded={!folded(group.id)}>
+                <span aria-hidden="true">{folded(group.id) ? "▸" : "▾"}</span>
+                <span className="break-all">{group.name}</span> <span className="text-sm text-muted">{group.items.length}</span>
+              </button>
+              {!selecting && <Button variant="ghost" size={group.id ? "icon" : "default"} disabled={pending}
+                aria-label={group.id ? copy.edit + " · " + group.name : copy.nameList}
+                data-shopping-name={group.id} title={group.id ? copy.edit : copy.nameList}
+                className="shrink-0" onClick={() => { setError(""); setEditing(group); }}>
+                <PencilSimpleLineIcon size={18} aria-hidden="true" className={group.id ? undefined : "max-[360px]:hidden"} />
+                {!group.id && copy.nameList}
+              </Button>}
+              {group.id && !scope && <Button variant="ghost" size="icon" aria-label={copy.enterStore + " · " + group.name}
+                onClick={() => changeScope(group.id)}>↗</Button>}
+            </div>
+          )}
           {!folded(group.id) && <ul>
             {group.items.map(item => (
               <li className="flex items-center border-t border-line px-2" key={item.id}>
@@ -202,6 +242,11 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
           </ul>}
         </section>
       ))}
+      {!scope && active.length > 0 && !groups.some(group => !group.id) && (
+        <div data-shopping-drop="" className="shopping-empty-drop rounded-control border border-line bg-surface px-4 py-3 font-semibold">
+          {copy.unassigned}
+        </div>
+      )}
       {purchased.length > 0 && <section className="rounded-control border border-line bg-surface-muted">
         <button type="button" className="min-h-11 w-full px-4 text-left font-semibold" aria-expanded={showPurchased}
           onClick={() => setShowPurchased(!showPurchased)}>{copy.purchased} · {purchased.length}</button>

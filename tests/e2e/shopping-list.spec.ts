@@ -69,3 +69,58 @@ test("SF-01: shared shopping list, bulk assignment, touch move and recovery", as
   await page.goto("/dashboard");
   await expect(page.locator('[data-dashboard-module="shopping-list"]')).toContainText("Do kupienia · 4");
 });
+
+test("SF-01: name an unassigned group in place, edit and combine without duplicates", async ({ page }) => {
+  await registerAndCreateHousehold(page, "sf01-name");
+  await page.getByRole("link", { name: "Otwórz listę zakupów" }).click();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const group = (name: string) => page.getByRole("region", { name, exact: true });
+  const field = page.getByRole("textbox", { name: "Nazwa listy lub sklepu" });
+  async function add(name: string) {
+    await page.getByRole("textbox", { name: "Nazwa produktu" }).fill(name);
+    await button("Dodaj").click();
+    await expect(button("Oznacz jako kupione · " + name)).toBeVisible();
+  }
+  await add("Chleb");
+  await button("Nadaj nazwę").tap();
+  await expect(field).toBeFocused();
+  await field.fill("   ");
+  await expect(button("Zapisz")).toBeDisabled();
+  await field.press("Escape");
+  await expect(button("Nadaj nazwę")).toBeFocused();
+  await expect(group("Bez sklepu")).toContainText("Chleb");
+
+  await add("Mleko");
+  await add("Ryż");
+  await button("Oznacz jako kupione · Ryż").tap();
+  await expect(button("Kupione · 1")).toBeVisible();
+  await button("Nadaj nazwę").tap();
+  await field.fill("bez sklepu");
+  await field.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: "Wpisz inną nazwę" })).toBeVisible();
+  await field.fill("  Na weekend  ");
+  await field.press("Enter");
+  await expect(group("Na weekend").getByRole("listitem")).toHaveCount(2);
+  await expect(group("Bez sklepu")).toHaveCount(0);
+  await expect(button("Edytuj nazwę · Na weekend")).toBeFocused();
+  await button("Edytuj nazwę · Na weekend").tap();
+  await expect(field).toHaveValue("Na weekend");
+  await field.fill("Lidl");
+  await button("Zapisz").tap();
+  await expect(group("Lidl")).toContainText("Chleb");
+  await expect(group("Na weekend")).toHaveCount(0);
+
+  await add("Herbata");
+  await button("Nadaj nazwę").tap();
+  await field.fill("lIdL");
+  await expect(page.getByRole("status")).toContainText("Produkty trafią do istniejącej listy Lidl");
+  await button("Połącz").tap();
+  await expect(group("Lidl").getByRole("listitem")).toHaveCount(3);
+  await page.reload();
+  await expect(group("Lidl").getByRole("listitem")).toHaveCount(3);
+  await expect(group("Bez sklepu")).toHaveCount(0);
+  await button("Kupione · 1").click();
+  await button("Przywróć · Ryż").click();
+  await expect(group("Bez sklepu")).toContainText("Ryż");
+  await expect(group("Lidl").getByRole("listitem")).toHaveCount(3);
+});

@@ -11,6 +11,12 @@ export type Dictionary = {
     open: string;
     product: string;
     add: string;
+    nameList: string;
+    listName: string;
+    nameExample: string;
+    combine: string;
+    combineHint: string;
+    reserved: string;
     addStore: string;
     storeName: string;
     select: string;
