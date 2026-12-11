@@ -1,0 +1,240 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { saveShoppingChange } from "@/app/(app)/shopping-list/actions";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { t } from "@/lib/i18n";
+import type { ShoppingChange, ShoppingItem, ShoppingList } from "@/lib/shopping/list";
+import { ShoppingNameForm } from "./shopping-name-form";
+import { useShoppingDrag } from "./use-shopping-drag";
+import "./shopping.css";
+
+const copy = t.shopping;
+type Panel =
+  | { kind: "store" }
+  | { kind: "move"; ids: string[] }
+  | { kind: "options" | "rename"; item: ShoppingItem };
+
+export function ShoppingListView({ list }: { list: ShoppingList }) {
+  const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const exclusiveWrite = useRef(false);
+  const purchases = useRef(new Set<string>());
+  const [lockedItems, setLockedItems] = useState<ReadonlySet<string>>(new Set());
+  const [pending, startTransition] = useTransition();
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [scope, setScope] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [fold, setFold] = useState<Record<string, boolean>>({});
+  const [foldNew, setFoldNew] = useState(false);
+  const [showPurchased, setShowPurchased] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [undoId, setUndoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && !exclusiveWrite.current && !purchases.current.size) router.refresh();
+    };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (panel && !dialog.current?.open) dialog.current?.showModal();
+    if (!panel && dialog.current?.open) dialog.current.close();
+  }, [panel]);
+
+  const items = list.items.filter(item => !scope || item.store_id === scope);
+  const active = items.filter(item => !item.purchased);
+  const purchased = items.filter(item => item.purchased);
+  const ids = active.filter(item => selection.includes(item.id)).map(item => item.id);
+  // A product bought by another member must leave this selection, even if it is restored later.
+  if (ids.length !== selection.length) setSelection(ids);
+  const stores = [{ id: "", name: copy.unassigned }, ...list.stores];
+  const groups = stores.filter(store => scope ? store.id === scope : store.id || active.length)
+    .map(store => ({ ...store, items: active.filter(item => (item.store_id ?? "") === store.id) }))
+    .filter(group => scope || group.items.length || !purchased.some(item => (item.store_id ?? "") === group.id));
+  const folded = (id: string) => fold[id] ?? foldNew;
+  const allFolded = groups.length > 0 && groups.every(group => folded(group.id));
+
+  function setGroupFold(id: string) {
+    const next = Object.fromEntries(groups.map(group => [group.id, folded(group.id)]));
+    next[id] = !next[id];
+    setFold({ ...fold, ...next });
+    setFoldNew(Object.values(next).some(Boolean));
+  }
+  function finishSelection() { setSelection([]); setSelecting(false); }
+  function changeScope(next: string | null) {
+    setScope(next);
+    finishSelection();
+    setShowPurchased(false);
+  }
+  function openPanel(next: Panel) { setError(""); setPanel(next); }
+  function toggleIds(groupIds: string[]) {
+    const selected = new Set(ids);
+    const remove = groupIds.every(id => selected.has(id));
+    for (const id of groupIds) {
+      if (remove) selected.delete(id);
+      else selected.add(id);
+    }
+    setSelection([...selected]);
+  }
+  function save(change: ShoppingChange, success: string, done?: () => void) {
+    if (exclusiveWrite.current) return;
+    if (change.kind === "purchase") {
+      if (purchases.current.has(change.id)) return;
+      purchases.current.add(change.id);
+      setLockedItems(new Set(purchases.current));
+    } else {
+      if (purchases.current.size) return;
+      exclusiveWrite.current = true;
+    }
+    setError("");
+    startTransition(async () => {
+      try {
+        const result = await saveShoppingChange(change);
+        if (result === "failed" || result === "duplicate") { setError(copy[result]); return; }
+        setNotice(result === "changed" ? copy.changed : success);
+        setUndoId(result === "ok" && change.kind === "purchase" && change.purchased ? change.id : null);
+        done?.();
+      } catch {
+        setError(copy.failed);
+      } finally {
+        if (change.kind === "purchase") {
+          purchases.current.delete(change.id);
+          setLockedItems(new Set(purchases.current));
+        } else {
+          exclusiveWrite.current = false;
+        }
+      }
+    });
+  }
+  function move(itemIds: string[], storeId: string | null) {
+    save({ kind: "move", ids: itemIds, storeId }, copy.moved, () => {
+      setPanel(null);
+      finishSelection();
+    });
+  }
+  useShoppingDrag(root, id => openPanel({ kind: "move", ids: [id] }), (id, store) => move([id], store));
+
+  const storeName = list.stores.find(store => store.id === scope)?.name;
+  const panelTitle = panel?.kind === "store" ? copy.addStore : panel?.kind === "move" ? copy.choose
+    : panel && "item" in panel ? panel.item.name : "";
+  return (
+    <div ref={root} className="max-w-2xl space-y-4">
+      {scope && <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold">{storeName}</h2>
+        <Button variant="ghost" onClick={() => changeScope(null)}>{copy.allStores}</Button>
+      </div>}
+      <ShoppingNameForm key={scope ?? "all"} label={copy.product} submitLabel={copy.add} limit={160} disabled={pending}
+        submit={(name, id, done) => save({ kind: "add", id, name, storeId: scope }, copy.added, done)} />
+      <div className="flex flex-wrap items-center gap-2">
+        {!scope && <Button variant="secondary" onClick={() => openPanel({ kind: "store" })}>{copy.addStore}</Button>}
+        {active.length > 0 && <>
+          <Button variant="secondary" aria-pressed={selecting} onClick={() => selecting ? finishSelection() : setSelecting(true)}>
+            {selecting ? copy.cancel : copy.select}
+          </Button>
+          <Button variant="secondary" disabled={pending || (selecting && !ids.length)}
+            onClick={() => ids.length ? openPanel({ kind: "move", ids }) : setSelecting(true)}>
+            {copy.organize}
+          </Button>
+        </>}
+        {groups.length > 0 && <Button variant="ghost" size="icon" aria-label={allFolded ? copy.expandAll : copy.collapseAll}
+          onClick={() => { setFold({}); setFoldNew(!allFolded); }}>{allFolded ? "⌄" : "⌃"}</Button>}
+      </div>
+      {selecting && <div className="flex items-center gap-3 text-sm">
+        <Button variant="ghost" onClick={() => toggleIds(active.map(item => item.id))}>
+          {ids.length > 0 && ids.length === active.length ? copy.clear : copy.selectAll}
+        </Button>
+        <span>{copy.selected} · {ids.length}</span>
+      </div>}
+      {!panel && error && <p role="alert" className="ui-status-danger rounded-control p-2">{error}</p>}
+      <div aria-live="polite" className="flex items-center gap-2 text-sm text-muted empty:hidden">
+        {notice}
+        {undoId && list.items.some(item => item.id === undoId && item.purchased) &&
+          <Button variant="ghost" disabled={pending} onClick={() => save({ kind: "purchase", id: undoId, purchased: false }, copy.restored)}>{copy.undo}</Button>}
+      </div>
+
+      {groups.map(group => (
+        <section key={group.id} data-shopping-drop={group.id} aria-label={group.name}
+          className="rounded-control border border-line bg-surface">
+          <div className="flex items-center gap-1 px-2">
+            {selecting && group.items.length > 0 && <input type="checkbox" className="size-5"
+              aria-label={copy.selectGroup + " · " + group.name}
+              checked={group.items.every(item => ids.includes(item.id))}
+              onChange={() => toggleIds(group.items.map(item => item.id))} />}
+            <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 text-left font-semibold"
+              onClick={() => setGroupFold(group.id)} aria-expanded={!folded(group.id)}>
+              <span aria-hidden="true">{folded(group.id) ? "▸" : "▾"}</span>
+              <span className="break-all">{group.name}</span> <span className="text-sm text-muted">{group.items.length}</span>
+            </button>
+            {group.id && !scope && <Button variant="ghost" size="icon" aria-label={copy.enterStore + " · " + group.name}
+              onClick={() => changeScope(group.id)}>↗</Button>}
+          </div>
+          {!folded(group.id) && <ul>
+            {group.items.map(item => (
+              <li className="flex items-center border-t border-line px-2" key={item.id}>
+                <button type="button" disabled={lockedItems.has(item.id) || (pending && !lockedItems.size)} data-shopping-gesture={selecting ? undefined : item.id}
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-control px-2 text-left"
+                  aria-label={(selecting ? copy.select : copy.buy) + " · " + item.name}
+                  aria-pressed={selecting ? ids.includes(item.id) : undefined}
+                  onClick={() => selecting ? toggleIds([item.id]) : save({ kind: "purchase", id: item.id, purchased: true }, copy.bought + " · " + item.name)}>
+                  <span aria-hidden="true" className={selecting ? "text-accent-text" : "text-muted"}>
+                    {selecting ? ids.includes(item.id) ? "☑" : "☐" : "○"}
+                  </span>
+                  <span className="break-all">{item.name}</span>
+                </button>
+                {!selecting && <Button disabled={pending} variant="ghost" size="icon" aria-label={copy.options + " · " + item.name}
+                  onClick={() => openPanel({ kind: "options", item })}>⋯</Button>}
+              </li>
+            ))}
+          </ul>}
+        </section>
+      ))}
+      {purchased.length > 0 && <section className="rounded-control border border-line bg-surface-muted">
+        <button type="button" className="min-h-11 w-full px-4 text-left font-semibold" aria-expanded={showPurchased}
+          onClick={() => setShowPurchased(!showPurchased)}>{copy.purchased} · {purchased.length}</button>
+        {showPurchased && <ul>{purchased.map(item => <li key={item.id} className="flex items-center justify-between gap-2 border-t border-line px-4">
+          <span className="break-all text-muted line-through">{item.name}</span>
+          <Button disabled={pending} variant="ghost" aria-label={copy.restore + " · " + item.name}
+            onClick={() => save({ kind: "purchase", id: item.id, purchased: false }, copy.restored)}>{copy.restore}</Button>
+        </li>)}</ul>}
+      </section>}
+
+      <Dialog ref={dialog} aria-labelledby="shopping-panel-title" onCancel={event => { if (pending) event.preventDefault(); else setPanel(null); }}
+        className="ui-dialog-body">
+        {panel && <div className="space-y-4">
+          <h2 id="shopping-panel-title" className="ui-dialog-title">{panelTitle}</h2>
+          {panel.kind === "store" && <ShoppingNameForm label={copy.storeName} submitLabel={copy.add} limit={80} disabled={pending}
+            submit={(name, id) => save({ kind: "store", id, name }, copy.storeAdded, () => {
+              setFold({ ...fold, [id]: allFolded });
+              setPanel(null);
+            })} />}
+          {panel.kind === "move" && <div className="grid gap-2">{stores.map(store =>
+            <Button key={store.id} variant="secondary" disabled={pending} onClick={() => move(panel.ids, store.id || null)}>
+              {store.name}
+            </Button>)}</div>}
+          {panel.kind === "options" && <div className="grid gap-2">
+            <Button variant="secondary" onClick={() => openPanel({ kind: "move", ids: [panel.item.id] })}>{copy.move}</Button>
+            <Button variant="secondary" onClick={() => openPanel({ kind: "rename", item: panel.item })}>{copy.edit}</Button>
+          </div>}
+          {panel.kind === "rename" && <ShoppingNameForm label={copy.product} submitLabel={copy.save} initialValue={panel.item.name}
+            limit={160} disabled={pending} submit={name => save({ kind: "rename", id: panel.item.id, name }, copy.updated, () => setPanel(null))} />}
+          {error && <p role="alert" className="ui-status-danger p-2">{error}</p>}
+          <Button variant="ghost" disabled={pending} onClick={() => setPanel(null)}>{copy.cancel}</Button>
+        </div>}
+      </Dialog>
+    </div>
+  );
+}

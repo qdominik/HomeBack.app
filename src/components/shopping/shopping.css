@@ -1,0 +1,18 @@
+[data-shopping-gesture] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+[data-shopping-gesture][data-held] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  background: var(--accent-soft);
+}
+[data-shopping-drop][data-drop-active] {
+  outline: 2px solid var(--focus);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-shopping-gesture][data-held] { animation: shopping-lift 170ms ease-out; }
+  @keyframes shopping-lift {
+    45% { transform: translateX(3px); }
+  }
+}

@@ -15,6 +15,7 @@ const defaultVisibleKeys = [
   "category-count",
   "activity",
   "rooms",
+  "shopping-list",
 ] as const;
 
 const personalizationListName = "Kolejność i widoczność kart Dashboardu";
