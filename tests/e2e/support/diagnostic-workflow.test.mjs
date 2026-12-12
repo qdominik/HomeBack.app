@@ -6,7 +6,7 @@ test("workflow publishes only gated sanitized outputs or the synthetic gate prob
   const workflow = await readFile(new URL("../../../.github/workflows/ci.yml", import.meta.url), "utf8");
   const uploads = [...workflow.matchAll(/      - name: ([^\n]+)\n([\s\S]*?)(?=\n      - name:|\n  [a-z]+:|$)/g)]
     .filter((match) => match[2].includes("uses: actions/upload-artifact@"));
-  assert.equal(uploads.length, 3);
+  assert.equal(uploads.length, 4);
   for (const match of uploads) {
     if (match[1].trim() === "Upload sanitized E2E diagnostics") {
       assert.match(match[2], /steps\.diagnostics_main\.outcome == 'success'/);
@@ -14,6 +14,9 @@ test("workflow publishes only gated sanitized outputs or the synthetic gate prob
     } else if (match[1].trim() === "Upload sanitized kill-switch diagnostics") {
       assert.match(match[2], /steps\.diagnostics_kill_switch\.outcome == 'success'/);
       assert.match(match[2], /path: test-results\/safe-diagnostics\/kill-switch\//);
+    } else if (match[1].trim() === "Upload sanitized synthetic failure diagnostics") {
+      assert.match(match[2], /steps\.synthetic_diagnostics\.outcome == 'success'/);
+      assert.match(match[2], /path: test-results\/safe-diagnostics\/synthetic\//);
     } else if (match[1].trim() === "Upload controlled diagnostics") {
       assert.match(match[2], /steps\.diagnostic_probe\.outcome == 'success'/);
       assert.match(match[2], /path: test-results\/security-gate-probe\/safe-diagnostics\/probe\//);
