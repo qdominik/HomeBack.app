@@ -148,7 +148,62 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Verify diagnostic redaction
-        run: node --test tests/e2e/support/sanitize-diagnostics.test.mjs
+        run: node --test tests/e2e/support/sanitize-diagnostics.test.mjs tests/e2e/support/diagnostic-security.test.mjs tests/e2e/support/diagnostic-workflow.test.mjs
+
+      # Exercise the actual Actions outcome gate with synthetic malformed input.
+      - name: Controlled diagnostic failure
+        id: diagnostic_probe
+        continue-on-error: true
+        run: node tests/e2e/support/diagnostic-gate-probe.mjs
+
+      - name: Upload controlled diagnostics
+        id: diagnostic_probe_upload
+        if: always() && steps.diagnostic_probe.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-diagnostic-gate-probe
+          path: test-results/security-gate-probe/safe-diagnostics/probe/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Verify controlled upload was blocked
+        if: always()
+        shell: bash
+        run: |
+          test "${{ steps.diagnostic_probe.outcome }}" = failure
+          test "${{ steps.diagnostic_probe_upload.outcome }}" = skipped
+          test ! -e test-results/security-gate-probe/safe-diagnostics/probe
+
+      - name: Run synthetic failing Playwright test
+        id: synthetic_test
+        continue-on-error: true
+        run: npx playwright test --config tests/e2e/support/security-probe.config.ts
+
+      - name: Sanitize synthetic failure diagnostics
+        id: synthetic_diagnostics
+        if: always() && steps.synthetic_test.outcome == 'failure'
+        run: |
+          node tests/e2e/support/sanitize-diagnostics.mjs synthetic
+          node tests/e2e/support/security-probe-verify.mjs
+
+      - name: Upload sanitized synthetic failure diagnostics
+        id: synthetic_upload
+        if: always() && steps.synthetic_diagnostics.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-safe-diagnostics
+          path: test-results/safe-diagnostics/synthetic/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Verify synthetic failure publication
+        if: always()
+        shell: bash
+        run: |
+          test "${{ steps.synthetic_test.outcome }}" = failure
+          test "${{ steps.synthetic_diagnostics.outcome }}" = success
+          test "${{ steps.synthetic_upload.outcome }}" = success
+          test -f test-results/safe-diagnostics/synthetic/trace-1.zip
 
       - name: Run E2E
         id: e2e_main
@@ -170,14 +225,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload UI foundation screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ui-foundation-screenshots
-          path: test-results/ui-foundation/
-          if-no-files-found: ignore
-          retention-days: 7
+      # UI screenshots can contain arbitrary page pixels and cannot be verified
+      # by the metadata-only redactor; keep them local to the runner.
 
       - name: Verify invitations kill switch in browser
         id: e2e_kill_switch
