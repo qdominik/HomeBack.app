@@ -153,7 +153,13 @@ export async function sanitizeTrace(input, output, redact) {
   const sanitized = entries.map((entry) => {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(entry.data);
     const events = text.split("\n").filter(Boolean).map((line) => sanitizeEvent(JSON.parse(line), redact)).filter(Boolean);
-    if (entry.name.endsWith(".trace") && !events.some((event) => event.type === "context-options" && event.version === 9)) throw new Error("Missing or unsupported trace context/version");
+    if (entry.name.endsWith(".trace")) {
+      // v10 unifies step and call IDs. Keep the same metadata allowlist for both formats.
+      const contexts = events.filter((event) => event.type === "context-options");
+      if (!contexts.length || contexts.some((event) => ![9, 10].includes(event.version))) {
+        throw new Error("Missing or unsupported trace context/version");
+      }
+    }
     return { name: entry.name, data: events.map((event) => JSON.stringify(event)).join("\n") + "\n" };
   });
   await writeZip(output, sanitized);
