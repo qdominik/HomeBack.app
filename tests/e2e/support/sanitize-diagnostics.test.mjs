@@ -30,45 +30,47 @@ async function fixture(fn) {
   try { await fn(dir); } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-test("trace ZIP preserves viewer context/actions/network URL and omits all credential carriers", async () => fixture(async (dir) => {
-  const raw = join(dir, "raw.zip");
-  const safe = join(dir, "safe.zip");
-  await writeZip(raw, [
-    { name: "0.trace", data: events.map(JSON.stringify).join("\n") },
-    { name: "0.network", data: JSON.stringify(network) },
-    { name: "resources/body", data: secrets.join(" ") },
-    { name: "resources/image.png", data: Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.from(secrets[1])]) },
-    { name: "resources/source.txt", data: secrets[3] },
-  ]);
-  await sanitizeTrace(raw, safe, redactor({ E2E_LOCAL_SUPABASE_SERVICE_ROLE_KEY: secrets[1] }));
-  const entries = await readZip(safe, { metadataOnly: false });
-  assert.deepEqual(entries.map((entry) => entry.name), ["0.trace", "0.network"]);
-  const contents = entries.map((entry) => entry.data.toString()).join("\n");
-  for (const secret of secrets) assert.equal(contents.includes(secret), false);
-  const trace = entries[0].data.toString().trim().split("\n").map(JSON.parse);
-  assert.equal(trace[0].version, 9);
-  assert.equal(trace[0].browserName, "chromium");
-  assert.deepEqual(trace[0].options, {});
-  assert.deepEqual(trace.map((event) => event.type), ["context-options", "before", "after"]);
-  assert.equal(trace[1].callId, trace[2].callId);
-  const resource = JSON.parse(entries[1].data.toString()).snapshot;
-  assert.equal(resource.response.status, 200);
-  assert.match(resource.request.url, /category=abc&room=two/);
-  assert.equal(new URL(resource.request.url).hash, "");
-  assert.equal(new URL(resource.request.url).username, "");
-  assert.deepEqual(resource.request.headers, []);
-  assert.equal(resource.request.postData, undefined);
-  assert.equal(resource.response.content._sha1, undefined);
-  // Load through the very same model as the pinned show-trace viewer.
-  const data = new Map(entries.map((entry) => [entry.name, entry.data.toString()]));
-  const loader = new TraceLoader();
-  await loader.load({ entryNames: async () => [...data.keys()], readText: async (name) => data.get(name), isLive: () => false, traceURL: () => safe });
-  const model = new TraceModel(safe, loader.contextEntries);
-  assert.equal(model.browserName, "chromium");
-  assert.equal(model.actions.length, 1);
-  assert.equal(model.resources.length, 1);
-  assert.match(model.resources[0].request.url, /category=abc&room=two/);
-}));
+for (const [version, playwrightVersion] of [[9, "1.63.0"], [10, "1.66.0"]]) {
+  test(`trace v${version} ZIP preserves viewer context/actions/network URL and omits all credential carriers`, async () => fixture(async (dir) => {
+    const raw = join(dir, "raw.zip");
+    const safe = join(dir, "safe.zip");
+    await writeZip(raw, [
+      { name: "0.trace", data: [{ ...events[0], version, playwrightVersion }, ...events.slice(1)].map(JSON.stringify).join("\n") },
+      { name: "0.network", data: JSON.stringify(network) },
+      { name: "resources/body", data: secrets.join(" ") },
+      { name: "resources/image.png", data: Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.from(secrets[1])]) },
+      { name: "resources/source.txt", data: secrets[3] },
+    ]);
+    await sanitizeTrace(raw, safe, redactor({ E2E_LOCAL_SUPABASE_SERVICE_ROLE_KEY: secrets[1] }));
+    const entries = await readZip(safe, { metadataOnly: false });
+    assert.deepEqual(entries.map((entry) => entry.name), ["0.trace", "0.network"]);
+    const contents = entries.map((entry) => entry.data.toString()).join("\n");
+    for (const secret of secrets) assert.equal(contents.includes(secret), false);
+    const trace = entries[0].data.toString().trim().split("\n").map(JSON.parse);
+    assert.equal(trace[0].version, version);
+    assert.equal(trace[0].browserName, "chromium");
+    assert.deepEqual(trace[0].options, {});
+    assert.deepEqual(trace.map((event) => event.type), ["context-options", "before", "after"]);
+    assert.equal(trace[1].callId, trace[2].callId);
+    const resource = JSON.parse(entries[1].data.toString()).snapshot;
+    assert.equal(resource.response.status, 200);
+    assert.match(resource.request.url, /category=abc&room=two/);
+    assert.equal(new URL(resource.request.url).hash, "");
+    assert.equal(new URL(resource.request.url).username, "");
+    assert.deepEqual(resource.request.headers, []);
+    assert.equal(resource.request.postData, undefined);
+    assert.equal(resource.response.content._sha1, undefined);
+    // Load through the very same model as the pinned show-trace viewer.
+    const data = new Map(entries.map((entry) => [entry.name, entry.data.toString()]));
+    const loader = new TraceLoader();
+    await loader.load({ entryNames: async () => [...data.keys()], readText: async (name) => data.get(name), isLive: () => false, traceURL: () => safe });
+    const model = new TraceModel(safe, loader.contextEntries);
+    assert.equal(model.browserName, "chromium");
+    assert.equal(model.actions.length, 1);
+    assert.equal(model.resources.length, 1);
+    assert.match(model.resources[0].request.url, /category=abc&room=two/);
+  }));
+}
 
 test("redacts known env values, encoded secrets, JWT, bearer and credential fields", () => {
   const redact = redactor({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: secrets[1] });
@@ -141,6 +143,10 @@ test("unrecognized trace format or invalid UTF-8 cannot be published", async () 
   const raw = join(dir, "raw.zip");
   await writeZip(raw, [{ name: "0.trace", data: JSON.stringify({ type: "before", callId: "x" }) }]);
   await assert.rejects(sanitizeTrace(raw, join(dir, "safe.zip"), redactor({})), /context\/version/);
+  for (const contexts of [[{ ...events[0], version: 11 }], [events[0], { ...events[0], version: 11 }]]) {
+    await writeZip(raw, [{ name: "0.trace", data: contexts.map(JSON.stringify).join("\n") }]);
+    await assert.rejects(sanitizeTrace(raw, join(dir, "safe.zip"), redactor({})), /context\/version/);
+  }
   await writeZip(raw, [{ name: "0.trace", data: Buffer.from([0xc3, 0x28]) }]);
   await assert.rejects(sanitizeTrace(raw, join(dir, "safe.zip"), redactor({})));
 }));
