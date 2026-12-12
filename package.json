@@ -36,10 +36,10 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "supabase": "^2.120.0",
+    "fast-glob": "file:tools/next-eslint-glob",
+    "supabase": "3.4.0",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "fast-glob": "file:tools/next-eslint-glob"
+    "typescript": "^5"
   },
   "overrides": {
     "@next/eslint-plugin-next": {
