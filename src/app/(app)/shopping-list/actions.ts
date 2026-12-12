@@ -58,6 +58,15 @@ export async function saveShoppingChange(change: ShoppingChange): Promise<SaveRe
       }
       break;
     }
+    case "delete": {
+      // Only remove the product as it appeared in the confirmation dialog.
+      const { data, error } = await supabase.from("shopping_item").delete()
+        .eq("household_id", household.id).eq("id", change.id)
+        .eq("name", change.name).eq("purchased", change.purchased).select("id").maybeSingle();
+      if (error) return "failed";
+      if (!data) result = "changed";
+      break;
+    }
     case "purchase":
     case "rename": {
       const patch = change.kind === "purchase" ? { purchased: change.purchased } : { name: change.name.trim() };
@@ -76,7 +85,7 @@ export async function saveShoppingChange(change: ShoppingChange): Promise<SaveRe
       break;
     }
   }
-  if (change.kind === "add" || change.kind === "purchase") revalidatePath(routes.dashboard);
+  if (change.kind === "add" || change.kind === "purchase" || change.kind === "delete") revalidatePath(routes.dashboard);
   revalidatePath(routes.shoppingList);
   return result;
 }

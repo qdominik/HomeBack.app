@@ -26,6 +26,9 @@ export type Dictionary = {
     cancel: string;
     selected: string;
     unassigned: string;
+    deleteProduct: string;
+    confirmDelete: string;
+    deleted: string;
     purchased: string;
     restore: string;
     undo: string;

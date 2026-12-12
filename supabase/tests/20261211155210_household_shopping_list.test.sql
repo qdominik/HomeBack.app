@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public, auth;
-select plan(22);
+select plan(27);
 
 insert into public.household (id,nazwa,typ) values
   ('b1000000-0000-4000-8000-000000000001','SF-01 A','dom'),
@@ -65,6 +65,12 @@ select is((select s.name from public.shopping_store s join public.shopping_item 
 select is((select count(*) from public.shopping_store where name='Store B'),0::bigint,'other household remains hidden');
 select ok(not has_column_privilege('authenticated','public.shopping_store','household_id','UPDATE'),
   'store ownership cannot be edited');
+with removed as (delete from public.shopping_item where name='Tea' returning id)
+select is((select count(*) from removed),0::bigint,'cannot delete from another household');
+with removed as (delete from public.shopping_item where name='Milk' and not purchased returning id)
+select is((select count(*) from removed),1::bigint,'adult can delete active product');
+with removed as (delete from public.shopping_item where name='Rice' and purchased returning id)
+select is((select count(*) from removed),1::bigint,'adult can delete purchased product');
 set local "request.jwt.claims" = '{"sub":"a1000000-0000-4000-8000-000000000002","role":"authenticated"}';
 with changed as (update public.shopping_store set name='Changed' where name='Bakery' returning id)
 select is((select count(*) from changed),0::bigint,'a child cannot rename a store');
@@ -74,5 +80,8 @@ select is(jsonb_array_length(public.read_shopping_list()->'items'),0,'child cann
 set local "request.jwt.claims" = '{"sub":"a1000000-0000-4000-8000-000000000003","role":"authenticated"}';
 select is(jsonb_array_length(public.read_shopping_list()->'stores'),0,'inactive profile has no list');
 select ok(not has_table_privilege('anon','public.shopping_item','SELECT'),'anonymous role has no table access');
+with removed as (delete from public.shopping_item where name='Coffee' returning id)
+select is((select count(*) from removed),0::bigint,'inactive profile cannot delete');
+select ok(not has_table_privilege('anon','public.shopping_item','DELETE'),'anonymous cannot delete');
 select * from finish();
 rollback;

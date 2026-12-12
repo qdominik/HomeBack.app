@@ -124,3 +124,41 @@ test("SF-01: name an unassigned group in place, edit and combine without duplica
   await expect(group("Bez sklepu")).toContainText("Ryż");
   await expect(group("Lidl").getByRole("listitem")).toHaveCount(3);
 });
+
+test("SF-01: compact toolbar and confirmed deletion in both states", async ({ page }) => {
+  await registerAndCreateHousehold(page, "sf01-delete");
+  await page.getByRole("link", { name: "Otwórz listę zakupów" }).click();
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const name of ["Sok", "Ser"]) {
+    await page.getByRole("textbox", { name: "Nazwa produktu" }).fill(name);
+    await button("Dodaj").click();
+    await expect(button("Oznacz jako kupione · " + name)).toBeVisible();
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  const actions = ["+ Dodaj listę / sklep", "Zaznacz", "Organizuj", "Zwiń wszystkie sekcje"];
+  const boxes = await Promise.all(actions.map(name => button(name).boundingBox()));
+  for (const box of boxes) {
+    expect(box?.y).toBe(boxes[0]?.y);
+    expect(box?.width).toBe(44);
+  }
+  await button("Oznacz jako kupione · Ser").tap();
+  const purchased = button("Kupione · 1");
+  await expect(purchased).toContainText("▸");
+  await purchased.tap();
+  await expect(purchased).toContainText("▾");
+  await button("Usuń produkt · Ser").tap();
+  await button("Anuluj").tap();
+  await expect(button("Przywróć · Ser")).toBeVisible();
+  await button("Usuń produkt · Ser").tap();
+  await button("Usuń produkt").tap();
+  await expect(purchased).toHaveCount(0);
+  await button("Opcje produktu · Sok").tap();
+  await button("Usuń produkt").tap();
+  await expect(page.getByRole("dialog")).toContainText("Trwale usunąć");
+  await button("Usuń produkt").tap();
+  await expect(button("Oznacz jako kupione · Sok")).toHaveCount(0);
+  await page.reload();
+  await expect(button("Dodaj")).toBeVisible();
+  await expect(button("Oznacz jako kupione · Sok")).toHaveCount(0);
+  await expect(purchased).toHaveCount(0);
+});

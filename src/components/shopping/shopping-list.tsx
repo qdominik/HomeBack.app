@@ -1,5 +1,10 @@
 "use client";
 
+import { ListPlusIcon } from "@phosphor-icons/react/dist/ssr/ListPlus";
+import { CheckSquareIcon } from "@phosphor-icons/react/dist/ssr/CheckSquare";
+import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
+import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react/dist/ssr/PencilSimpleLine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -17,7 +22,7 @@ const copy = t.shopping;
 type Panel =
   | { kind: "store" }
   | { kind: "move"; ids: string[] }
-  | { kind: "options" | "rename"; item: ShoppingItem };
+  | { kind: "options" | "rename" | "delete"; item: ShoppingItem };
 
 export function ShoppingListView({ list }: { list: ShoppingList }) {
   const router = useRouter();
@@ -152,6 +157,8 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
   useShoppingDrag(root, id => openPanel({ kind: "move", ids: [id] }), (id, store) => move([id], store));
 
   const storeName = list.stores.find(store => store.id === scope)?.name;
+  const SelectIcon = selecting ? XIcon : CheckSquareIcon;
+  const selectLabel = selecting ? copy.cancel : copy.select;
   const panelTitle = panel?.kind === "store" ? copy.addStore : panel?.kind === "move" ? copy.choose
     : panel && "item" in panel ? panel.item.name : "";
   return (
@@ -162,15 +169,17 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
       </div>}
       <ShoppingNameForm key={scope ?? "all"} label={copy.product} submitLabel={copy.add} limit={160} disabled={pending}
         submit={(name, id, done) => save({ kind: "add", id, name, storeId: scope }, copy.added, done)} />
-      <div className="flex flex-wrap items-center gap-2">
-        {!scope && <Button variant="secondary" onClick={() => openPanel({ kind: "store" })}>{copy.addStore}</Button>}
+      <div className="shopping-toolbar flex flex-wrap items-center gap-2">
+        {!scope && <Button variant="secondary" title={copy.addStore} onClick={() => openPanel({ kind: "store" })}>
+          <ListPlusIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{copy.addStore}</span>
+        </Button>}
         {active.length > 0 && <>
-          <Button variant="secondary" aria-pressed={selecting} onClick={() => { setEditing(null); setSelecting(!selecting); setSelection([]); }}>
-            {selecting ? copy.cancel : copy.select}
+          <Button variant="secondary" title={selectLabel} aria-pressed={selecting} onClick={() => { setEditing(null); setSelecting(!selecting); setSelection([]); }}>
+            <SelectIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{selectLabel}</span>
           </Button>
-          <Button variant="secondary" disabled={pending || (selecting && !ids.length)}
+          <Button variant="secondary" title={copy.organize} disabled={pending || (selecting && !ids.length)}
             onClick={() => { setEditing(null); if (ids.length) openPanel({ kind: "move", ids }); else setSelecting(true); }}>
-            {copy.organize}
+            <FolderOpenIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{copy.organize}</span>
           </Button>
         </>}
         {groups.length > 0 && <Button variant="ghost" size="icon" aria-label={allFolded ? copy.expandAll : copy.collapseAll}
@@ -248,19 +257,26 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
         </div>
       )}
       {purchased.length > 0 && <section className="rounded-control border border-line bg-surface-muted">
-        <button type="button" className="min-h-11 w-full px-4 text-left font-semibold" aria-expanded={showPurchased}
-          onClick={() => setShowPurchased(!showPurchased)}>{copy.purchased} · {purchased.length}</button>
-        {showPurchased && <ul>{purchased.map(item => <li key={item.id} className="flex items-center justify-between gap-2 border-t border-line px-4">
-          <span className="break-all text-muted line-through">{item.name}</span>
+        <button type="button" className="flex min-h-11 w-full items-center gap-2 px-4 text-left font-semibold" aria-expanded={showPurchased}
+          onClick={() => setShowPurchased(!showPurchased)}>
+          <span aria-hidden="true">{showPurchased ? "▾" : "▸"}</span>
+          {copy.purchased} · {purchased.length}
+        </button>
+        {showPurchased && <ul>{purchased.map(item => <li key={item.id} className="flex items-center gap-1 border-t border-line pl-4 pr-1">
+          <span className="min-w-0 flex-1 break-all text-muted line-through">{item.name}</span>
           <Button disabled={pending} variant="ghost" aria-label={copy.restore + " · " + item.name}
             onClick={() => save({ kind: "purchase", id: item.id, purchased: false }, copy.restored)}>{copy.restore}</Button>
+          <Button variant="ghost" size="icon" disabled={pending} title={copy.deleteProduct}
+            aria-label={copy.deleteProduct + " · " + item.name} onClick={() => openPanel({ kind: "delete", item })}>
+            <TrashIcon size={20} aria-hidden="true" />
+          </Button>
         </li>)}</ul>}
       </section>}
 
       <Dialog ref={dialog} aria-labelledby="shopping-panel-title" onCancel={event => { if (pending) event.preventDefault(); else setPanel(null); }}
         className="ui-dialog-body">
         {panel && <div className="space-y-4">
-          <h2 id="shopping-panel-title" className="ui-dialog-title">{panelTitle}</h2>
+          <h2 id="shopping-panel-title" className="ui-dialog-title break-all">{panelTitle}</h2>
           {panel.kind === "store" && <ShoppingNameForm label={copy.storeName} submitLabel={copy.add} limit={80} disabled={pending}
             submit={(name, id) => save({ kind: "store", id, name }, copy.storeAdded, () => {
               setFold({ ...fold, [id]: allFolded });
@@ -273,7 +289,14 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
           {panel.kind === "options" && <div className="grid gap-2">
             <Button variant="secondary" onClick={() => openPanel({ kind: "move", ids: [panel.item.id] })}>{copy.move}</Button>
             <Button variant="secondary" onClick={() => openPanel({ kind: "rename", item: panel.item })}>{copy.edit}</Button>
+            <Button variant="secondary" onClick={() => openPanel({ kind: "delete", item: panel.item })}>{copy.deleteProduct}</Button>
           </div>}
+          {panel.kind === "delete" && <>
+            <p>{copy.confirmDelete}</p>
+            <Button variant="danger" disabled={pending} onClick={() => save({
+              kind: "delete", id: panel.item.id, name: panel.item.name, purchased: panel.item.purchased,
+            }, copy.deleted, () => setPanel(null))}>{copy.deleteProduct}</Button>
+          </>}
           {panel.kind === "rename" && <ShoppingNameForm label={copy.product} submitLabel={copy.save} initialValue={panel.item.name}
             limit={160} disabled={pending} submit={name => save({ kind: "rename", id: panel.item.id, name }, copy.updated, () => setPanel(null))} />}
           {error && <p role="alert" className="ui-status-danger p-2">{error}</p>}
