@@ -94,11 +94,12 @@ export const dashboardModuleDefinitions: DashboardModuleDefinition[] = [
   },
   {
     key: "shopping-list",
-    status: "soon",
+    status: "available",
     titleKey: "shoppingList",
     descriptionKey: "shoppingList",
     icon: "box",
-    defaultVisible: false,
+    requiredRoles: ["admin", "dorosły"],
+    defaultVisible: true,
   },
 ];
 

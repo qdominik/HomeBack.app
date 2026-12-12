@@ -44,7 +44,7 @@ Aplikacja ma być wspólną bazą wiedzy o domu: rzeczach, dokumentach, lokaliza
 
 Celem Hauso jest **wspólna pamięć domu**. Zasada projektowania to **Simply First**, a podstawą dodawania i rozszerzania funkcji są testy z użytkownikami.
 
-W przyszłym module listy zakupów użytkownik będzie mógł od razu utworzyć listę. Wystarczy nazwa produktu, a kategorię i sklep będzie można dodać według potrzeb. Moduł pozostaje poza obecnym MVP. Cztery filary i hipotezy do sprawdzenia opisuje [kierunek produktowy listy zakupów](shopping-list-product-direction.md).
+W przyszłym module listy zakupów użytkownik będzie mógł od razu utworzyć listę. Wystarczy nazwa produktu, a kategorię i sklep będzie można dodać według potrzeb. Po testach SF-01 właściciel zatwierdził implementację wspólnej listy z opcjonalnymi sklepami (11 grudnia 2026). Cztery filary i hipotezy do sprawdzenia opisuje [kierunek produktowy listy zakupów](shopping-list-product-direction.md).
 
 #### Filtr decyzji produktowych
 
