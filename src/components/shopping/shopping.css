@@ -21,12 +21,14 @@
   }
 }
 
+.shopping-toolbar-mobile-label { display: none; }
 @media (width < 40rem) {
-  .shopping-toolbar button {
-    width: 2.75rem;
-    padding-inline: 0;
-  }
+  .shopping-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 2.75rem; align-items: stretch; gap: 0.375rem; }
+  .shopping-toolbar .shopping-toolbar-action { min-width: 0; min-height: 4rem; padding: 0.4rem 0.2rem; flex-direction: column; gap: 0.25rem; font-size: 0.6875rem; line-height: 1.15; }
+  .shopping-toolbar .shopping-toolbar-fold { align-self: center; }
+  .shopping-toolbar-desktop-label { display: none; }
+  .shopping-toolbar-mobile-label { display: inline; }
 }
 @media (width >= 40rem) {
-  .shopping-toolbar svg { display: none; }
+  .shopping-toolbar-action svg { display: none; }
 }

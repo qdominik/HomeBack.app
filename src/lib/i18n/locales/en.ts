@@ -15,6 +15,7 @@ export const en: Dictionary = {
     combineHint: "Items will be added to the existing list",
     reserved: "This name is reserved for unassigned items. Enter another name.",
     addStore: "+ Add list / store",
+    addStoreShort: "New list",
     storeName: "Store name",
     select: "Select",
     organize: "Organize",

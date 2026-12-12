@@ -15,6 +15,7 @@ export const pl: Dictionary = {
     combineHint: "Produkty trafią do istniejącej listy",
     reserved: "Ta nazwa oznacza produkty bez sklepu. Wpisz inną nazwę.",
     addStore: "+ Dodaj listę / sklep",
+    addStoreShort: "Nowa lista",
     storeName: "Nazwa sklepu",
     select: "Zaznacz",
     organize: "Organizuj",

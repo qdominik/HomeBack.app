@@ -4,6 +4,8 @@ import { ListPlusIcon } from "@phosphor-icons/react/dist/ssr/ListPlus";
 import { CheckSquareIcon } from "@phosphor-icons/react/dist/ssr/CheckSquare";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/ssr/CaretUp";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react/dist/ssr/PencilSimpleLine";
 import { useRouter } from "next/navigation";
@@ -170,20 +172,20 @@ export function ShoppingListView({ list }: { list: ShoppingList }) {
       <ShoppingNameForm key={scope ?? "all"} label={copy.product} submitLabel={copy.add} limit={160} disabled={pending}
         submit={(name, id, done) => save({ kind: "add", id, name, storeId: scope }, copy.added, done)} />
       <div className="shopping-toolbar flex flex-wrap items-center gap-2">
-        {!scope && <Button variant="secondary" title={copy.addStore} onClick={() => openPanel({ kind: "store" })}>
-          <ListPlusIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{copy.addStore}</span>
+        {!scope && <Button className="shopping-toolbar-action" variant="secondary" aria-label={copy.addStore} title={copy.addStore} onClick={() => openPanel({ kind: "store" })}>
+          <ListPlusIcon size={22} aria-hidden="true" /><span className="shopping-toolbar-desktop-label">{copy.addStore}</span><span className="shopping-toolbar-mobile-label" aria-hidden="true">{copy.addStoreShort}</span>
         </Button>}
         {active.length > 0 && <>
-          <Button variant="secondary" title={selectLabel} aria-pressed={selecting} onClick={() => { setEditing(null); setSelecting(!selecting); setSelection([]); }}>
-            <SelectIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{selectLabel}</span>
+          <Button className="shopping-toolbar-action" variant="secondary" title={selectLabel} aria-pressed={selecting} onClick={() => { setEditing(null); setSelecting(!selecting); setSelection([]); }}>
+            <SelectIcon size={22} aria-hidden="true" /><span>{selectLabel}</span>
           </Button>
-          <Button variant="secondary" title={copy.organize} disabled={pending || (selecting && !ids.length)}
+          <Button className="shopping-toolbar-action" variant="secondary" title={copy.organize} disabled={pending || (selecting && !ids.length)}
             onClick={() => { setEditing(null); if (ids.length) openPanel({ kind: "move", ids }); else setSelecting(true); }}>
-            <FolderOpenIcon size={22} aria-hidden="true" /><span className="max-sm:sr-only">{copy.organize}</span>
+            <FolderOpenIcon size={22} aria-hidden="true" /><span>{copy.organize}</span>
           </Button>
         </>}
-        {groups.length > 0 && <Button variant="ghost" size="icon" aria-label={allFolded ? copy.expandAll : copy.collapseAll}
-          onClick={() => { setFold({}); setFoldNew(!allFolded); }}>{allFolded ? "⌄" : "⌃"}</Button>}
+        {groups.length > 0 && <Button className="shopping-toolbar-fold" variant="ghost" size="icon" aria-label={allFolded ? copy.expandAll : copy.collapseAll}
+          onClick={() => { setFold({}); setFoldNew(!allFolded); }}>{allFolded ? <CaretDownIcon size={20} aria-hidden="true" /> : <CaretUpIcon size={20} aria-hidden="true" />}</Button>}
       </div>
       {selecting && <div className="flex items-center gap-3 text-sm">
         <Button variant="ghost" onClick={() => toggleIds(active.map(item => item.id))}>

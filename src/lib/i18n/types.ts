@@ -18,6 +18,7 @@ export type Dictionary = {
     combineHint: string;
     reserved: string;
     addStore: string;
+    addStoreShort: string;
     storeName: string;
     select: string;
     organize: string;
