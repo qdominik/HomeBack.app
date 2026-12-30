@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const { yauzl, yazl } = require(join(dirname(require.resolve("playwright-core/package.json")), "lib/utilsBundle.js"));
 const MAX_ENTRY = 32 * 1024 * 1024;
 const sensitive = /password|passwd|secret|token|cookie|authorization|api[_-]?key|credential/i;
-const limitations = "Only action timing, request URL/status metadata, allowlisted navigation flags and filter UUID/state diagnostics are published. DOM, sources, console, bodies, credentials, screenshots, video and binary resources are omitted.";
+const limitations = "Only action timing, request URL/status metadata, allowlisted navigation flags and pseudonymous filter/state diagnostics are published. DOM, sources, console, bodies, credentials, screenshots, video and binary resources are omitted.";
 
 function navigationHeaders(headers = []) {
   const result = [];
@@ -25,7 +25,12 @@ function navigationHeaders(headers = []) {
 
 export function sanitizeFilterNavigation(input) {
   if (!Array.isArray(input) || input.length > 100) throw new Error("Invalid filter diagnostic structure");
-  const uuid = (value) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
+  const filterIds = new Map();
+  const uuid = (value) => {
+    if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return null;
+    if (!filterIds.has(value)) filterIds.set(value, `filter-${filterIds.size + 1}`);
+    return filterIds.get(value);
+  };
   const filters = (value) => value && typeof value === "object" ? { category: uuid(value.category), room: uuid(value.room) } : null;
   return input.filter((event) => ["request", "before-first", "before-second"].includes(event?.phase)).map((event) => ({
     phase: event.phase,
@@ -62,27 +67,50 @@ export function redactor(env = process.env) {
   };
 }
 
-function safeURL(value, redact) {
+// Publish only an explicitly reviewed URL shape. Never preserve host, arbitrary
+// path segments, fragments, userinfo, or arbitrary query names/values.
+function safeURL(value) {
   try {
-    const url = new URL(value);
-    url.username = "";
-    url.password = "";
-    url.hash = "";
-    for (const key of [...url.searchParams.keys()]) {
-      if (sensitive.test(key)) url.searchParams.set(key, "[REDACTED]");
+    const input = new URL(value);
+    const paths = new Set(["/", "/items", "/login", "/auth/confirm", "/auth/signout", "/settings", "/dashboard"]);
+    const output = new URL(paths.has(input.pathname) ? input.pathname : "/[omitted]", "http://localhost");
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    for (const key of ["category", "room"]) {
+      const values = input.searchParams.getAll(key);
+      if (values.length === 1 && (uuid.test(values[0]) || values[0] === "present")) output.searchParams.set(key, "present");
     }
-    return redact(url.toString());
-  } catch {
-    return "[OMITTED URL]";
-  }
+    return output.toString();
+  } catch { return "http://localhost/[omitted]"; }
 }
 
-function pick(source, keys, redact) {
+// Metadata strings are not inherently safe. Preserve only fixed protocol
+// vocabulary or structural identifiers produced by Playwright.
+function pick(source, keys) {
   const result = {};
+  const vocabulary = {
+    type: /^(context-options|before|action|after|event|resource-snapshot)$/,
+    origin: /^(library|testRunner)$/,
+    browserName: /^(chromium|firefox|webkit)$/,
+    platform: /^(linux|win32|darwin)$/,
+    sdkLanguage: /^(javascript|python|java|csharp)$/,
+    playwrightVersion: /^1\.\d{1,3}\.\d{1,3}$/,
+    httpVersion: /^HTTP\/(1\.[01]|2(?:\.0)?)$/,
+    method: /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|page|pageClosed|navigated|goto|click|fill|press|waitFor|screenshot|evaluate)$/,
+    class: /^(Page|Frame|BrowserContext|Browser|Locator|APIRequestContext)$/,
+    apiName: /^(page|locator|frame|browserContext)\.(goto|click|fill|press|waitFor|screenshot|evaluate)$/,
+    startedDateTime: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/,
+    callId: /^(call|step)@\d{1,12}$/,
+    parentId: /^(call|step)@\d{1,12}$/,
+    stepId: /^(call|step)@\d{1,12}$/,
+    pageId: /^page@[a-f0-9]{1,32}$/,
+    pageref: /^page@[a-f0-9]{1,32}$/,
+    _frameref: /^frame@[a-f0-9]{1,32}$/,
+  };
   for (const key of keys) {
     const value = source[key];
-    if (typeof value === "string") result[key] = redact(value);
-    else if (typeof value === "number" || typeof value === "boolean") result[key] = value;
+    if (typeof value === "string" && vocabulary[key]?.test(value)) result[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value)) result[key] = value;
+    else if (typeof value === "boolean") result[key] = value;
   }
   return result;
 }
@@ -125,7 +153,10 @@ export async function readZip(path, { metadataOnly = true } = {}) {
     zip.on("entry", (entry) => {
       if (++count > 5000) { zip.close(); rej(new Error("Too many ZIP entries")); return; }
       // Never read binary resources, source, snapshots or arbitrary attachments.
-      if (metadataOnly && !/^[\w.-]+\.(trace|network)$/.test(entry.fileName)) { zip.readEntry(); return; }
+      if (metadataOnly && !/^(?:test|\d{1,4}-trace|\d{1,4})\.(?:trace|network)$/.test(entry.fileName)) {
+        if (/\.(?:trace|network)$/i.test(entry.fileName)) { zip.close(); rej(new Error("Unsupported trace entry name")); return; }
+        zip.readEntry(); return;
+      }
       size += entry.uncompressedSize;
       if (entry.uncompressedSize > MAX_ENTRY || size > 128 * 1024 * 1024) { zip.close(); rej(new Error("Trace exceeds diagnostic size limit")); return; }
       zip.openReadStream(entry, (error, stream) => {
@@ -150,10 +181,35 @@ export async function writeZip(path, entries) {
 export async function sanitizeTrace(input, output, redact) {
   const entries = await readZip(input);
   if (!entries.some((entry) => entry.name.endsWith(".trace"))) throw new Error("No trace metadata");
+  // Replace untrusted identifiers with per-archive pseudonyms. The map is
+  // shared across trace/network entries so parent and page links still work.
+  const ids = { call: new Map(), page: new Map(), frame: new Map() };
+  const pseudonym = (group, value) => {
+    if (typeof value !== "string" || value.length > 1024) return undefined;
+    const map = ids[group];
+    if (!map.has(value)) map.set(value, `${group}@${map.size + 1}`);
+    return map.get(value);
+  };
+  const normalizeIds = (event) => {
+    if (!event || typeof event !== "object" || Array.isArray(event)) throw new Error("Invalid trace event");
+    const copy = { ...event };
+    for (const key of ["callId", "parentId", "stepId"]) if (key in copy) copy[key] = pseudonym("call", copy[key]);
+    if ("pageId" in copy) copy.pageId = pseudonym("page", copy.pageId);
+    if (copy.params && typeof copy.params === "object" && "pageId" in copy.params) copy.params = { ...copy.params, pageId: pseudonym("page", copy.params.pageId) };
+    if (copy.snapshot && typeof copy.snapshot === "object") {
+      copy.snapshot = { ...copy.snapshot };
+      if ("pageref" in copy.snapshot) copy.snapshot.pageref = pseudonym("page", copy.snapshot.pageref);
+      if ("_frameref" in copy.snapshot) copy.snapshot._frameref = pseudonym("frame", copy.snapshot._frameref);
+    }
+    return copy;
+  };
   const sanitized = entries.map((entry) => {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(entry.data);
-    const events = text.split("\n").filter(Boolean).map((line) => sanitizeEvent(JSON.parse(line), redact)).filter(Boolean);
-    if (entry.name.endsWith(".trace") && !events.some((event) => event.type === "context-options" && event.version === 9)) throw new Error("Missing or unsupported trace context/version");
+    const events = text.split("\n").filter(Boolean).map((line) => sanitizeEvent(normalizeIds(JSON.parse(line)), redact)).filter(Boolean);
+    if (entry.name.endsWith(".trace")) {
+      const contexts = events.filter((event) => event.type === "context-options");
+      if (!contexts.length || contexts.some((event) => ![9, 10].includes(event.version))) throw new Error("Missing or unsupported trace context/version");
+    }
     return { name: entry.name, data: events.map((event) => JSON.stringify(event)).join("\n") + "\n" };
   });
   await writeZip(output, sanitized);
@@ -165,8 +221,8 @@ export function summarize(report, redact, traceNames = new Map()) {
     for (const suite of suites ?? []) {
       const title = [...parents, suite.title];
       for (const spec of suite.specs ?? []) for (const test of spec.tests ?? []) {
-        tests.push({ title: redact([...title, spec.title].join(" > ")), file: redact(spec.file), line: spec.line, project: redact(test.projectName), outcome: test.status,
-          attempts: (test.results ?? []).map((result) => ({ retry: result.retry, status: result.status, duration: result.duration, errors: (result.errors ?? []).length,
+        tests.push({ title: `Test ${tests.length + 1}`, line: Number.isSafeInteger(spec.line) ? spec.line : null, project: test.projectName === "chromium" ? "chromium" : "[omitted]", outcome: ["expected", "unexpected", "flaky", "skipped"].includes(test.status) ? test.status : "unknown",
+          attempts: (test.results ?? []).map((result) => ({ retry: Number.isSafeInteger(result.retry) && result.retry >= 0 ? result.retry : 0, status: ["passed", "failed", "timedOut", "interrupted", "skipped"].includes(result.status) ? result.status : "unknown", duration: Number.isFinite(result.duration) ? result.duration : 0, errors: (result.errors ?? []).length,
             filterNavigation: filterAttachments(result.attachments),
             traces: (result.attachments ?? []).filter((attachment) => attachment.name === "trace" && typeof attachment.path === "string").map((attachment) => traceNames.get(resolve(attachment.path))).filter(Boolean) })) });
       }
@@ -207,6 +263,22 @@ export async function publishDiagnostics(input, output, env = process.env) {
     const summary = summarize(report, redact, traceNames);
     for (let index = 0; index < paths.length; index++) await sanitizeTrace(paths[index], join(output, `trace-${index + 1}.zip`), redact);
     summary.traces = paths.map((_, index) => `trace-${index + 1}.zip`);
+    // Reopen the actual files destined for upload. Every entry and event must
+    // be stable under the same projection, otherwise publication fails closed.
+    for (const name of summary.traces) {
+      const entries = await readZip(join(output, name), { metadataOnly: false });
+      const names = new Set();
+      if (!entries.length) throw new Error("Empty sanitized trace");
+      for (const entry of entries) {
+        if (!/^(?:test|\d{1,4}-trace|\d{1,4})\.(?:trace|network)$/.test(entry.name) || names.has(entry.name)) throw new Error("Invalid sanitized entry");
+        names.add(entry.name);
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(entry.data);
+        for (const line of text.split("\n").filter(Boolean)) {
+          const event = JSON.parse(line);
+          if (JSON.stringify(sanitizeEvent(event, redact)) !== JSON.stringify(event)) throw new Error("Unsafe sanitized event");
+        }
+      }
+    }
     await writeFile(join(output, "attempts.json"), JSON.stringify(summary, null, 2));
     await writeFile(join(output, "README.txt"), limitations + "\nOpen trace-N.zip with the pinned Playwright show-trace. See attempts.json for every first attempt, retry and skipped test.\n");
     console.log(JSON.stringify(summary.counts));

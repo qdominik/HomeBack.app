@@ -22,7 +22,7 @@ const events = [
   { type: "screencast-frame", sha1: "image", pageId: "page@1" },
 ];
 const network = { type: "resource-snapshot", snapshot: { _frameref: "frame@1", _monotonicTime: 1, time: 3, startedDateTime: "2026-10-07T00:00:00Z",
-  request: { method: "GET", url: `http://user:${secrets[3]}@127.0.0.1/items?category=abc&room=two&access_token=${secrets[5]}#${secrets[5]}`, httpVersion: "HTTP/1.1", headers: [{ name: "Authorization", value: secrets[2] }, { name: "apikey", value: secrets[1] }], cookies: [{ value: secrets[4] }], postData: { text: secrets[3] } },
+  request: { method: "GET", url: `http://user:${secrets[3]}@127.0.0.1/items?category=2ac8d485-f08a-4f10-a9c1-4d9694eb9b63&room=2ac8d485-f08a-4f10-a9c1-4d9694eb9b63&access_token=${secrets[5]}#${secrets[5]}`, httpVersion: "HTTP/1.1", headers: [{ name: "Authorization", value: secrets[2] }, { name: "apikey", value: secrets[1] }], cookies: [{ value: secrets[4] }], postData: { text: secrets[3] } },
   response: { status: 200, statusText: secrets[1], httpVersion: "HTTP/1.1", headers: [{ name: "set-cookie", value: secrets[4] }], cookies: [{ value: secrets[4] }], content: { _sha1: "body", text: secrets[2] }, redirectURL: `http://127.0.0.1/accept?invitation_token=${secrets[5]}` }, timings: { wait: 1, receive: 2 } } };
 
 async function fixture(fn) {
@@ -53,7 +53,7 @@ test("trace ZIP preserves viewer context/actions/network URL and omits all crede
   assert.equal(trace[1].callId, trace[2].callId);
   const resource = JSON.parse(entries[1].data.toString()).snapshot;
   assert.equal(resource.response.status, 200);
-  assert.match(resource.request.url, /category=abc&room=two/);
+  assert.match(resource.request.url, /category=present&room=present/);
   assert.equal(new URL(resource.request.url).hash, "");
   assert.equal(new URL(resource.request.url).username, "");
   assert.deepEqual(resource.request.headers, []);
@@ -67,7 +67,7 @@ test("trace ZIP preserves viewer context/actions/network URL and omits all crede
   assert.equal(model.browserName, "chromium");
   assert.equal(model.actions.length, 1);
   assert.equal(model.resources.length, 1);
-  assert.match(model.resources[0].request.url, /category=abc&room=two/);
+  assert.match(model.resources[0].request.url, /category=present&room=present/);
 }));
 
 test("redacts known env values, encoded secrets, JWT, bearer and credential fields", () => {
@@ -82,7 +82,8 @@ test("filter diagnostics allow UUIDs/flags but never unknown strings, React prop
     intended: { category: id, room: null, password: secrets[0] }, optimistic: { category: id }, base: { room: secrets[1] }, props: secrets },
   { phase: "request", category: id, rsc: true, prefetch: secrets[2], headers: secrets }, { phase: secrets[3] }]);
   assert.equal(diagnostic.length, 2);
-  assert.equal(diagnostic[0].intended.category, id);
+  assert.equal(diagnostic[0].intended.category, "filter-1");
+  assert.notEqual(diagnostic[0].intended.category, id);
   assert.equal(diagnostic[0].room, null);
   assert.equal(diagnostic[1].prefetch, null);
   for (const secret of secrets) assert.equal(JSON.stringify(diagnostic).includes(secret), false);
@@ -90,7 +91,7 @@ test("filter diagnostics allow UUIDs/flags but never unknown strings, React prop
   resource.snapshot.request.headers.push({ name: "RSC", value: "1" }, { name: "Next-Router-Prefetch", value: "2" }, { name: "next-router-segment-prefetch", value: secrets[1] });
   assert.deepEqual(sanitizeEvent(resource, redactor({})).snapshot.request.headers, [{ name: "rsc", value: "1" }, { name: "next-router-prefetch", value: "2" }, { name: "next-router-segment-prefetch", value: "[PRESENT]" }]);
   const attached = structuredClone(report);
-  attached.suites[0].specs[0].tests[0].results[0].attachments = [{ name: "filter-navigation", contentType: "application/json", body: Buffer.from(JSON.stringify(diagnostic)).toString("base64") },
+  attached.suites[0].specs[0].tests[0].results[0].attachments = [{ name: "filter-navigation", contentType: "application/json", body: Buffer.from(JSON.stringify([{ phase: "before-second", time: 10, category: id, room: secrets[1], mounted: true, firstChip: true, pending: true, intended: { category: id }, optimistic: { category: id }, base: { room: secrets[1] } }, { phase: "request", category: id, rsc: true, prefetch: secrets[2] }])).toString("base64") },
     { name: "raw", contentType: "application/json", body: Buffer.from(JSON.stringify(secrets)).toString("base64") }];
   const summary = summarize(attached, redactor({}));
   assert.deepEqual(summary.tests[0].attempts[0].filterNavigation, diagnostic);
