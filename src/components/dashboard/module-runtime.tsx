@@ -7,6 +7,7 @@ import { buttonClassName } from "@/components/ui/button";
 import type { DashboardWidgetData } from "@/lib/dashboard/dashboard-widgets";
 import { t } from "@/lib/i18n";
 import { routes } from "@/lib/routes";
+import { getAppContext } from "@/lib/app-context";
 import { uiTokens } from "@/lib/ui/tokens";
 import {
   dashboardModuleDefinitions,
@@ -240,8 +241,17 @@ export function SchoolScheduleDashboardModule() {
   return <SoonModuleBody />;
 }
 
-export function ShoppingListDashboardModule() {
-  return <SoonModuleBody />;
+export async function ShoppingListDashboardModule() {
+  const { household, supabase } = await getAppContext();
+  if (!household) return null;
+  const { count, error } = await supabase.from("shopping_item").select("id", { count: "exact", head: true })
+    .eq("household_id", household.id).eq("purchased", false);
+  const summary = count ? t.shopping.remaining + " · " + count : t.shopping.empty;
+  return (
+    <WidgetMessage action={{ href: routes.shoppingList, label: t.shopping.open }} error={!!error}>
+      {error ? t.dashboard.widgetReadError : summary}
+    </WidgetMessage>
+  );
 }
 
 const renderers: Record<

@@ -1,5 +1,6 @@
 export const routes = {
   dashboard: "/dashboard",
+  shoppingList: "/shopping-list",
   items: "/items",
   home: "/home",
   family: "/family",

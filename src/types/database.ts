@@ -1,3 +1,4 @@
+import type { ShoppingItem, ShoppingList, ShoppingStore } from "../lib/shopping/list";
 import type { LocationRow, PreferenceRow } from "../lib/weather/contracts";
 
 type RhythmTable<R, I> = { Row: R; Insert: I; Update: Partial<I>; Relationships: [] };
@@ -152,6 +153,18 @@ export type InvitationAcceptanceRow = {
 export type Database = {
   public: {
     Tables: {
+      shopping_store: {
+        Row: ShoppingStore & { household_id: string; created_at: string };
+        Insert: { id?: string; household_id: string; name: string };
+        Update: { name: string };
+        Relationships: [];
+      };
+      shopping_item: {
+        Row: ShoppingItem & { household_id: string; created_at: string };
+        Insert: { id?: string; household_id: string; name: string; store_id?: string | null };
+        Update: Partial<Pick<ShoppingItem, "store_id" | "name" | "purchased">>;
+        Relationships: [];
+      };
       household_weather_location: RhythmTable<LocationRow, Pick<LocationRow, "household_id" | "city" | "country"> & Partial<Omit<LocationRow, "household_id" | "city" | "country">>>;
       profile_appearance_preferences: RhythmTable<PreferenceRow, Pick<PreferenceRow, "profil_id" | "household_id"> & Partial<Omit<PreferenceRow, "profil_id" | "household_id">>>;
       weather_location_cache: RhythmTable<{location_key:string;payload:Json|null;expires_at:string|null;retry_at:string|null;lease_until:string|null;lease_token:string|null},{location_key:string;payload?:Json|null;expires_at?:string|null;retry_at?:string|null;lease_until?:string|null;lease_token?:string|null}>;
@@ -608,6 +621,12 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      name_shopping_list: {
+        Args: { item_ids: string[]; list_name: string; existing_id: string | null };
+        Returns: string;
+      };
+      read_shopping_list: { Args: Record<never, never>; Returns: ShoppingList };
+      move_shopping_items: { Args: { item_ids: string[]; destination: string | null }; Returns: number };
       weather_cache_claim: {Args: {p_key:string}; Returns:Json};
       weather_cache_finish: {Args: {p_key:string;p_token:string;p_payload:Json;p_retry_seconds?:number}; Returns:boolean};
       get_household_members: {

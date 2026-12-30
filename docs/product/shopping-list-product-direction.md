@@ -1,6 +1,6 @@
 # Hauso — kierunek produktowy listy zakupów
 
-Właściciel zatwierdził kierunek listy zakupów 5 grudnia 2026 r. Moduł pozostaje poza obecnym MVP. Decyzję o udostępnieniu funkcji w produkcie właściciel podejmie po ocenie wyników testów z użytkownikami. Do zebrania wyników może posłużyć prototyp badawczy lub makieta.
+Właściciel zatwierdził kierunek listy zakupów 5 grudnia 2026 r. 11 grudnia właściciel zlecił implementację SF-01 po trzech sesjach zakończonych wynikiem 21 PASS i decyzją GO. Zakres obejmuje działania sprawdzone na wspólnej liście i organizację według sklepów.
 
 Dokument zapisuje ustalenia właściciela z retrospektywy MDF `hauso-shopping-list-product-direction-2026-12-05.md` z 5 grudnia 2026 r. Podstawowe zasady, decyzje odłożone i zmiany wobec wcześniejszych propozycji są zapisane bezpośrednio poniżej. [Rejestr decyzji](../decisions/decision-log.md) zachowuje historię. W materiale źródłowym nie ma wyników testów z użytkownikami.
 
@@ -47,4 +47,4 @@ Integracje z istniejącymi funkcjami, w tym Rytmem domu, kategoriami i inwentarz
 
 ## Dalsze decyzje
 
-Do oceny nowych funkcji stosuj [filtr decyzji produktowych](homebase-product-spec.md#filtr-decyzji-produktowych). Wyniki testów, w tym wyniki podważające hipotezę, stanowią podstawę kolejnej decyzji właściciela. Rozwiązania techniczne, zakres wydania i progi akceptacji pozostają nierozstrzygnięte. Hipotezy zbiera [backlog listy zakupów](homebase-product-spec.md#backlog-produktowy--lista-zakupów-2026-12-05).
+Do oceny nowych funkcji stosuj [filtr decyzji produktowych](homebase-product-spec.md#filtr-decyzji-produktowych). Wyniki testów, w tym wyniki podważające hipotezę, stanowią podstawę kolejnej decyzji właściciela. Zakres implementacji SF-01 i sposób przechowywania zakupów zapisano w rejestrze decyzji z 11 grudnia. Termin publikacji pozostaje otwarty. Hipotezy zbiera [backlog listy zakupów](homebase-product-spec.md#backlog-produktowy--lista-zakupów-2026-12-05).

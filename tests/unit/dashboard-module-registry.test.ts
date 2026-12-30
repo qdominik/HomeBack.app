@@ -64,6 +64,7 @@ test("implemented dashboard modules are available and visible by default", () =>
     "recent-items",
     "category-count",
     "rooms",
+    "shopping-list",
   ] as const) {
     const definition = byKey.get(key);
 
@@ -79,7 +80,6 @@ test("remaining modules keep their placeholder status and defaults", () => {
   for (const key of [
     "documents",
     "school-schedule",
-    "shopping-list",
   ] as const) {
     const definition = byKey.get(key);
 

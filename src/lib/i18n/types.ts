@@ -5,6 +5,57 @@ type ModuleCopy = {
 };
 
 export type Dictionary = {
+  shopping: {
+    empty: string;
+    remaining: string;
+    open: string;
+    product: string;
+    add: string;
+    nameList: string;
+    listName: string;
+    nameExample: string;
+    combine: string;
+    combineHint: string;
+    reserved: string;
+    addStore: string;
+    addStoreShort: string;
+    storeName: string;
+    select: string;
+    organize: string;
+    selectAll: string;
+    clear: string;
+    cancel: string;
+    selected: string;
+    unassigned: string;
+    deleteProduct: string;
+    confirmDelete: string;
+    deleted: string;
+    purchased: string;
+    restore: string;
+    undo: string;
+    move: string;
+    choose: string;
+    allStores: string;
+    enterStore: string;
+    expandAll: string;
+    collapseAll: string;
+    selectGroup: string;
+    options: string;
+    edit: string;
+    save: string;
+    buy: string;
+    failed: string;
+    readError: string;
+    duplicate: string;
+    changed: string;
+    bought: string;
+    restored: string;
+    moved: string;
+    retry: string;
+    added: string;
+    storeAdded: string;
+    updated: string;
+  };
  weatherSettings: typeof weatherCopyPl;
  rhythm: {
 title:string;

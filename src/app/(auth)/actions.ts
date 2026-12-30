@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeAuthReturnPath } from "@/lib/auth/return-path";
 import { getAppBaseUrl, InvitationEmailConfigError } from "@/lib/email/config";
@@ -150,5 +151,7 @@ export async function createHousehold(formData: FormData) {
     redirectWithError(routes.register, "household_failed");
   }
 
+  // A dashboard prefetched before onboarding points back to the household form.
+  revalidatePath(routes.dashboard);
   redirect(routes.dashboard);
 }
